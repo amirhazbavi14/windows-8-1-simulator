@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>برنامه شبیه ویندوز 8.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--accent:#0078d7;--accent2:#00a2ed;--startbg:#2b2b63;--taskbar:rgba(20,24,38,.88);--win:#f5f6f8;--ink:#1b1e26;--muted:#5b6270;--line:#d8dce4}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI","Vazirmatn",Tahoma,sans-serif;background:#000;color:#fff;overflow:hidden;user-select:none}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(140,150,170,.55);border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:transparent}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:block}
+/* ---------- boot / power ---------- */
+#boot{background:#000;z-index:200}
+#boot.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px}
+.winlogo{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:104px;height:104px;transform:perspective(300px) rotateY(-18deg)}
+.winlogo i{background:#00adef;display:block}
+.spinner{display:flex;gap:7px}
+.spinner i{width:7px;height:7px;border-radius:50%;background:#fff;animation:spin 1.2s infinite ease-in-out}
+.spinner i:nth-child(2){animation-delay:.12s}.spinner i:nth-child(3){animation-delay:.24s}.spinner i:nth-child(4){animation-delay:.36s}.spinner i:nth-child(5){animation-delay:.48s}
+@keyframes spin{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-7px)}}
+#poweroff{background:#000;z-index:210}
+#poweroff.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#9aa3b5}
+.powerbtn{width:84px;height:84px;border-radius:50%;border:2px solid #3a4152;background:#11141c;color:#cfe6ff;display:grid;place-items:center}
+.powerbtn:hover{border-color:var(--accent2);color:#fff}
+.powerbtn svg{width:38px;height:38px}
+/* ---------- setup ---------- */
+#setup{background:linear-gradient(135deg,#0b3d91 0%,#0078d7 55%,#00a2ed 100%);z-index:190;overflow:auto}
+.setupwrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.setupcard{width:min(640px,100%);background:rgba(255,255,255,.97);color:var(--ink);padding:34px 36px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.setupcard .slogo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.setupcard .slogo .winlogo{width:34px;height:34px;gap:2px}
+.setupcard h1{font-size:30px;font-weight:300;margin:10px 0 4px}
+.setupcard p{color:var(--muted);line-height:1.9;margin:6px 0}
+.demo-note{background:#fff4d6;border:1px solid #e8c96a;color:#6b5410;padding:10px 14px;line-height:1.9;font-size:14px;margin:14px 0}
+.keyrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.keyrow input{flex:1;min-width:220px;direction:ltr;text-align:center;letter-spacing:2px;font-size:17px;padding:12px;border:2px solid #b9c2d0;min-height:48px;background:#fff;color:#111}
+.keyrow input:focus{outline:none;border-color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;padding:12px 26px;font-size:15px;min-height:44px}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:#e7ebf1;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.setupactions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.progress{height:6px;background:#dfe5ee;margin:18px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.err{color:#c50f1f;min-height:24px;font-size:14px}
+/* ---------- lock / login ---------- */
+#lock{z-index:180;background:radial-gradient(1100px 600px at 80% 10%,rgba(0,210,255,.55),transparent 60%),radial-gradient(900px 700px at 10% 90%,rgba(255,140,0,.4),transparent 55%),linear-gradient(150deg,#123a7a,#0078d7 55%,#00b7c3);cursor:pointer}
+.locktime{position:absolute;bottom:12%;inset-inline-start:7%;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.locktime .lt{font-size:clamp(72px,14vw,150px);font-weight:200;line-height:1;direction:ltr;text-align:right}
+.locktime .ld{font-size:clamp(20px,3.4vw,34px);font-weight:300;margin-top:6px}
+.lockhint{position:absolute;bottom:26px;inset-inline:0;text-align:center;opacity:.85;animation:bob 2s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#login{z-index:185;background:linear-gradient(150deg,#123a7a,#0078d7 60%,#00a2ed)}
+#login.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.avatar{width:150px;height:150px;background:linear-gradient(145deg,#ffb900,#f7630c);display:grid;place-items:center;font-size:64px;font-weight:700;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+#login h2{font-size:40px;font-weight:300;margin:4px 0 0}
+#login .sub{opacity:.85}
+.loginrow{display:flex;gap:0;margin-top:8px}
+.loginrow input{width:min(300px,62vw);padding:12px 14px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.92);font-size:16px;min-height:48px}
+.loginrow input:focus{outline:none;border-color:#fff}
+.loginrow button{width:52px;background:rgba(0,0,0,.35);color:#fff;border:2px solid rgba(255,255,255,.7);border-inline-start:0;font-size:20px}
+.loginrow button:hover{background:rgba(0,0,0,.55)}
+/* ---------- start screen ---------- */
+#start{background:radial-gradient(1000px 560px at 85% -10%,rgba(0,162,237,.5),transparent 60%),radial-gradient(800px 600px at 0% 110%,rgba(232,17,35,.28),transparent 55%),var(--startbg);z-index:60;overflow:auto}
+.starthead{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:34px clamp(18px,5vw,72px) 8px;flex-wrap:wrap}
+.starthead h1{font-size:clamp(38px,6vw,58px);font-weight:200;margin:0}
+.userbox{display:flex;align-items:center;gap:12px}
+.userbox .uname{text-align:left;line-height:1.25}
+.userbox .uname b{font-size:19px;font-weight:500;display:block}
+.userbox .uname span{opacity:.75;font-size:13px}
+.userbox .uav{width:56px;height:56px;background:linear-gradient(145deg,#ffb900,#f7630c);display:grid;place-items:center;font-size:26px;font-weight:700}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;color:#fff;display:grid;place-items:center}
+.iconbtn:hover{background:rgba(255,255,255,.16)}
+.iconbtn svg{width:24px;height:24px}
+.tiles{display:flex;flex-wrap:wrap;gap:26px 34px;padding:22px clamp(18px,5vw,72px) 90px;align-items:flex-start}
+.tgroup{display:grid;grid-template-columns:repeat(4,118px);gap:8px}
+.tgroup h3{grid-column:1/-1;font-weight:400;font-size:16px;margin:0 0 2px;opacity:.92}
+.tile{border:0;color:#fff;text-align:right;padding:12px;height:118px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;transition:transform .12s,filter .12s}
+.tile:hover{filter:brightness(1.1)}
+.tile:active{transform:scale(.965)}
+.tile.wide{grid-column:span 2}
+.tile svg{width:42px;height:42px;position:absolute;top:26px;inset-inline-start:50%;transform:translateX(50%)}
+[dir=rtl] .tile svg{transform:translateX(50%)}
+.tile .tname{font-size:14px;font-weight:500;position:relative;z-index:2}
+.tile .tinfo{font-size:12.5px;opacity:.92;line-height:1.5;position:relative;z-index:2}
+.tile .big{font-size:34px;font-weight:200;position:relative;z-index:2;direction:ltr;text-align:right}
+.tile .badge{position:absolute;top:8px;inset-inline-end:10px;background:rgba(0,0,0,.28);padding:1px 8px;font-size:12px;z-index:2}
+.startfoot{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.35));z-index:5}
+.arrowdown{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:transparent;color:#fff;font-size:20px}
+.arrowdown:hover{background:rgba(255,255,255,.18)}
+/* ---------- desktop ---------- */
+#desktop{z-index:50;overflow:hidden}
+#wallpaper{position:absolute;inset:0;background:radial-gradient(900px 520px at 78% 18%,rgba(255,255,255,.5),transparent 55%),radial-gradient(700px 700px at 12% 95%,rgba(0,60,120,.55),transparent 60%),linear-gradient(155deg,#00b7c3 0%,#0078d7 48%,#1b3a8f 100%)}
+#wallpaper.wp2{background:radial-gradient(900px 520px at 20% 15%,rgba(255,190,0,.55),transparent 55%),linear-gradient(155deg,#f7630c,#c50f1f 55%,#5c2e91)}
+#wallpaper.wp3{background:radial-gradient(900px 520px at 80% 20%,rgba(120,255,190,.4),transparent 55%),linear-gradient(155deg,#0f7b4d,#0b5a6e 55%,#123a7a)}
+#wallpaper.wp4{background:radial-gradient(800px 500px at 50% 0%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,#3b3b98,#1d1d4d 60%,#0b0b24)}
+#wallpaper::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 140px,rgba(255,255,255,.045) 140px 142px)}
+.dicons{position:absolute;top:14px;inset-inline-start:12px;display:grid;gap:6px;z-index:2}
+.dicon{width:92px;padding:10px 4px 8px;border:1px solid transparent;background:transparent;color:#fff;display:grid;justify-items:center;gap:6px;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.6);min-height:84px}
+.dicon:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+.dicon svg{width:40px;height:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.dicon .dic{width:46px;height:46px;display:grid;place-items:center;color:#fff}
+.dicon .dic svg{width:30px;height:30px}
+/* windows */
+.win{position:absolute;background:var(--win);color:var(--ink);border:1px solid var(--accent);box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;min-width:min(320px,94vw);min-height:220px}
+.win.max{inset:0!important;width:auto!important;height:auto!important;border:0}
+.win.min{display:none}
+.winbar{height:38px;flex:none;background:#fff;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;cursor:grab;touch-action:none;border-bottom:1px solid var(--line)}
+.winbar:active{cursor:grabbing}
+.winbar .wicon{width:20px;height:20px;display:grid;place-items:center;color:#fff;flex:none}
+.winbar .wicon svg{width:14px;height:14px}
+.winbar .wtitle{flex:1;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.wctl{display:flex;gap:2px}
+.wctl button{width:44px;height:30px;border:0;background:transparent;font-size:14px;color:#333;display:grid;place-items:center}
+.wctl button:hover{background:#e5e5e5}
+.wctl button.close:hover{background:#e81123;color:#fff}
+.winbody{flex:1;overflow:auto;position:relative}
+.resize{position:absolute;bottom:0;inset-inline-end:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:5}
+/* taskbar */
+#taskbar{position:absolute;bottom:0;inset-inline:0;height:52px;background:var(--taskbar);backdrop-filter:blur(14px);display:flex;align-items:stretch;z-index:90;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#startbtn{width:56px;border:0;background:transparent;color:#fff;display:grid;place-items:center;flex:none}
+#startbtn:hover{background:rgba(255,255,255,.14)}
+#startbtn .winlogo{width:22px;height:22px;gap:2px}
+#startbtn:hover .winlogo i{background:#33c1ff}
+#taskbtns{display:flex;align-items:stretch;gap:2px;flex:1;overflow:hidden;padding:4px 2px}
+.taskbtn{border:0;background:rgba(255,255,255,.09);color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;max-width:190px;min-width:48px;border-bottom:3px solid rgba(255,255,255,.55)}
+.taskbtn:hover{background:rgba(255,255,255,.2)}
+.taskbtn.active{background:rgba(255,255,255,.26);border-bottom-color:var(--accent2)}
+.taskbtn svg{width:19px;height:19px;flex:none}
+.taskbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray{display:flex;align-items:center;gap:2px;padding:0 8px;flex:none}
+.tray button{width:38px;height:44px;border:0;background:transparent;color:#fff;display:grid;place-items:center}
+.tray button:hover{background:rgba(255,255,255,.14)}
+.tray svg{width:19px;height:19px}
+#clockbox{color:#fff;text-align:center;line-height:1.25;padding:0 10px;font-size:13px;min-width:76px}
+#clockbox b{font-weight:500;display:block;direction:ltr}
+#showdesk{width:10px;border:0;border-inline-start:1px solid rgba(255,255,255,.35);background:transparent;flex:none}
+#showdesk:hover{background:rgba(255,255,255,.2)}
+/* charms */
+#charms{position:fixed;top:0;bottom:0;inset-inline-end:0;width:92px;background:rgba(12,14,22,.94);z-index:120;display:none;flex-direction:column;justify-content:center;gap:6px;padding:12px 6px}
+#charms.on{display:flex;animation:charmin .2s}
+@keyframes charmin{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+.charm{border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:7px;padding:16px 2px;font-size:13px;min-height:84px}
+.charm:hover{background:rgba(255,255,255,.12)}
+.charm svg{width:30px;height:30px}
+#charmclock{position:fixed;bottom:66px;inset-inline-end:110px;z-index:119;background:rgba(12,14,22,.9);padding:18px 26px;display:none}
+#charmclock.on{display:block}
+#charmclock .ct{font-size:64px;font-weight:200;line-height:1;direction:ltr}
+#charmclock .cd{opacity:.85;margin-top:4px}
+#charmbtn{position:fixed;top:46%;inset-inline-end:14px;z-index:95;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(12,14,22,.75);color:#fff;display:none;place-items:center}
+#charmbtn svg{width:22px;height:22px}
+body.shell #charmbtn{display:grid}
+/* search / overlays */
+.overlay{position:fixed;inset:0;z-index:130;display:none}
+.overlay.on{display:block}
+#searchov{background:rgba(24,24,60,.97);overflow:auto;padding:44px clamp(18px,6vw,90px)}
+#searchov h2{font-weight:200;font-size:40px;margin:0 0 18px}
+.searchrow{display:flex;max-width:640px}
+.searchrow input{flex:1;padding:14px 16px;font-size:18px;border:3px solid #fff;background:#fff;color:#111;min-height:54px;min-width:0}
+.searchrow input:focus{outline:none}
+.searchrow button{width:58px;background:var(--accent);border:0;color:#fff;display:grid;place-items:center}
+.searchrow button svg{width:24px;height:24px}
+.sresults{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:26px;max-width:1000px}
+.sres{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.1);border:0;color:#fff;text-align:right;padding:12px;min-height:64px}
+.sres:hover{background:rgba(255,255,255,.22)}
+.sres .sic{width:44px;height:44px;display:grid;place-items:center;flex:none;color:#fff}
+.sres .sic svg{width:26px;height:26px}
+.sres small{opacity:.75;display:block}
+.ovclose{position:absolute;top:18px;inset-inline-end:18px}
+#ctxmenu{position:fixed;z-index:140;background:#f2f2f2;color:#111;min-width:220px;box-shadow:0 10px 34px rgba(0,0,0,.4);padding:4px;display:none;border:1px solid #c9c9c9}
+#ctxmenu.on{display:block}
+#ctxmenu button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:transparent;padding:11px 12px;font-size:14px;text-align:right;min-height:42px}
+#ctxmenu button:hover{background:#cce8ff}
+#ctxmenu hr{border:0;border-top:1px solid #d5d5d5;margin:4px 2px}
+#toast{position:fixed;bottom:128px;inset-inline-start:18px;z-index:150;background:var(--accent);color:#fff;padding:16px 20px;max-width:min(360px,86vw);box-shadow:0 14px 40px rgba(0,0,0,.4);display:none;line-height:1.8}
+#toast.on{display:block;animation:toastin .25s}
+@keyframes toastin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+#toast b{display:block;font-size:16px}
+@media(max-width:640px){
+ .tgroup{grid-template-columns:repeat(3,calc((100vw - 52px)/3))}
+ .tile{height:calc((100vw - 52px)/3)}
+ .tile svg{width:34px;height:34px;top:20px}
+ .tile:not(.wide) .tinfo{display:none}
+ .taskbtn span{display:none}.taskbtn{padding:0 12px}
+ #clockbox{min-width:62px;font-size:12px;padding:0 4px}
+ .tray button{width:32px}
+ .dicons{grid-template-columns:repeat(2,92px)}
+ .setupcard{padding:24px 18px}
+ .win{min-width:0}
+}
+svg{width:24px;height:24px;flex:none}
+.track>svg{width:22px;height:22px}
+.weatherhero svg{width:90px;height:90px}
+.fday svg{width:44px;height:44px}
+.photo svg,.photoview .stage svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<section id="boot" class="screen on"><div class="winlogo"><i></i><i></i><i></i><i></i></div><div class="spinner"><i></i><i></i><i></i><i></i><i></i></div><p style="color:#8b93a5;margin:0">در حال راه‌اندازی شبیه‌ساز…</p></section>
+
+<section id="download" class="screen">
+ <div class="dlwrap">
+  <div class="dlhero">
+   <div class="winlogo" style="width:72px;height:72px"><i></i><i></i><i></i><i></i></div>
+   <div><h1>شبیه‌ساز ویندوز 8.1</h1><p>برنامه‌ای شبیه محیط ویندوز 8.1 که داخل مرورگر اجرا می‌شود؛ با صفحه شروع کاشی‌ای، دسکتاپ، پنجره‌ها و ده‌ها برنامه قابل استفاده.</p></div>
+  </div>
+  <div class="dlgrid">
+   <div class="dlcard"><h2>قابلیت‌ها</h2><ul>
+    <li>صفحه نصب، کلید نمایشی، صفحه قفل و ورود کاربر امیر</li>
+    <li>Start Screen با کاشی‌های زنده و Desktop با Taskbar</li>
+    <li>پنجره‌های قابل جابه‌جایی، تغییر اندازه و Snap</li>
+    <li>فایل اکسپلورر، تنظیمات، کنترل پنل، فروشگاه و جستجو</li>
+    <li>ماشین‌حساب، دفترچه یادداشت، نقاشی، خط فرمان و مدیر وظایف</li>
+    <li>ایمیل، پیام‌ها، اسکایپ، دوربین، عکس، موسیقی و ویدیو</li>
+    <li>بازی مار و مین‌روب، تقویم با رویداد، ساعت و کرنومتر</li>
+    <li>نوار Charms، راست‌کلیک، میانبرهای صفحه‌کلید و تمام‌صفحه</li>
+   </ul></div>
+   <div class="dlcard">
+    <h2>دانلود و نصب</h2>
+    <p class="muted" style="color:#c9d4ea">این نسخه سبک شبیه‌ساز است؛ حجم واقعی آن کمتر از ۱ مگابایت است و برای اجرا نیازی به ۴۰۰ مگابایت ندارد. فایل ISO یا EXE واقعی ویندوز نیست و روی رایانه چیزی نصب نمی‌کند.</p>
+    <div id="dlprogress" hidden><p id="dlmsg">در حال دریافت فایل‌های شبیه‌ساز…</p><div class="progress" style="background:rgba(255,255,255,.25)"><i id="dlbar"></i></div><p><span id="dlpct">۰</span>٪</p></div>
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="dlbtn" style="font-size:17px;padding:14px 34px">⬇ دانلود و نصب</button>
+    <button class="btn ghost" id="dlskip">اجرای مستقیم بدون دانلود</button>
+    <button class="btn ghost" id="dlfs">تمام‌صفحه</button></p>
+    <p class="small" style="color:#aebbd6">بعد از دانلود نمایشی، مرحله کلید دمو و سپس صفحه ورود می‌آید.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="setup" class="screen"><div class="setupwrap"><div class="setupcard">
+ <div class="slogo"><div class="winlogo"><i></i><i></i><i></i><i></i></div><b>نصب شبیه‌ساز</b></div>
+ <h1>نصب ویندوز 8.1 (نمایشی)</h1>
+ <p>این یک برنامه شبیه‌ساز داخل مرورگر است؛ نه فایل ISO یا EXE واقعی مایکروسافت و نه خودِ سیستم‌عامل ویندوز.</p>
+ <div class="demo-note">کلید زیر فقط کلید <b>دموی همین شبیه‌ساز</b> است و کلید فعال‌سازی مایکروسافت نیست و هیچ ویندوز واقعی‌ای را فعال نمی‌کند.</div>
+ <label for="keyinput">کلید محصول نمایشی</label>
+ <div class="keyrow"><input id="keyinput" dir="ltr" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off"><button class="btn ghost" id="fillkey" type="button">گذاشتن کلید دمو</button></div>
+ <div class="err" id="keyerr"></div>
+ <div id="installbox" hidden><p id="installmsg">در حال آماده‌سازی فایل‌ها…</p><div class="progress"><i id="installbar"></i></div><p><span id="installpct">0</span>٪</p></div>
+ <div class="setupactions"><button class="btn ghost" id="skipsetup" type="button">رد کردن نصب نمایشی</button><button class="btn" id="nextsetup" type="button">بعدی</button></div>
+</div></div></section>
+
+<section id="lock" class="screen" title="برای ورود کلیک کنید">
+ <div class="locktime"><div class="lt" id="locktime">--:--</div><div class="ld" id="lockdate"></div></div>
+ <div class="lockhint">برای ورود کلیک کنید یا کلید Enter را بزنید ↑</div>
+</section>
+
+<section id="login" class="screen">
+ <div class="avatar">ا</div><h2>امیر</h2><div class="sub">amir@simulator.local</div>
+ <form class="loginrow" id="loginform"><input id="pass" type="password" placeholder="رمز عبور (نمایشی — هر چیزی)" autocomplete="off"><button type="submit" aria-label="ورود">←</button></form>
+ <div class="sub" style="font-size:13px">رمز خالی هم قبول است؛ این فقط صفحه ورود شبیه‌ساز است.</div>
+</section>
+
+<section id="start" class="screen">
+ <div class="starthead"><h1>شروع</h1>
+  <div class="userbox">
+   <button class="iconbtn" id="startfs" aria-label="تمام‌صفحه" style="font-size:20px">⛶</button>
+   <button class="iconbtn" id="startsearch" aria-label="جستجو"></button>
+   <button class="iconbtn" id="startpower" aria-label="خاموش کردن"></button>
+   <div class="uname"><b>امیر</b><span>کاربر شبیه‌ساز</span></div><div class="uav">ا</div>
+  </div>
+ </div>
+ <div class="tiles" id="tiles"></div>
+ <div class="startfoot"><button class="arrowdown" id="todesktop" aria-label="رفتن به دسکتاپ">↓</button></div>
+</section>
+
+<section id="desktop" class="screen">
+ <div id="wallpaper"></div>
+ <div class="dicons" id="dicons"></div>
+ <div id="wins"></div>
+ <div id="taskbar">
+  <button id="startbtn" aria-label="شروع"><span class="winlogo"><i></i><i></i><i></i><i></i></span></button>
+  <div id="taskbtns"></div>
+  <div class="tray"><button id="traywifi" aria-label="شبکه"></button><button id="trayvol" aria-label="صدا"></button><button id="traybat" aria-label="باتری"></button></div>
+  <div id="clockbox"><b id="tbtime">--:--</b><span id="tbdate"></span></div>
+  <button id="showdesk" aria-label="نمایش دسکتاپ"></button>
+ </div>
+</section>
+
+<button id="charmbtn" aria-label="نوار Charms"></button>
+<nav id="charms" aria-label="Charms"></nav>
+<div id="charmclock"><div class="ct" id="charmtime">--:--</div><div class="cd" id="charmdate"></div></div>
+
+<div class="overlay" id="searchov">
+ <button class="iconbtn ovclose" data-close="searchov" aria-label="بستن">✕</button>
+ <h2>جستجو</h2>
+ <div class="searchrow"><input id="searchinput" placeholder="نام برنامه یا فایل…"><button id="searchgo" aria-label="جستجو"></button></div>
+ <div class="sresults" id="sresults"></div>
+</div>
+
+<div id="ctxmenu"></div>
+<div id="toast"></div>
+<section id="poweroff" class="screen"><button class="powerbtn" id="poweron" aria-label="روشن کردن"></button><div id="poweroffmsg">رایانه خاموش است</div></section>
+<style>
+/* ---------- app interiors ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.app h2{font-weight:300;font-size:30px;margin:0 0 12px}
+.pad{padding:22px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.toolbar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
+.toolbar button,.tbtn{border:1px solid transparent;background:transparent;padding:8px 12px;font-size:14px;min-height:38px;display:inline-flex;gap:7px;align-items:center}
+.toolbar button:hover,.tbtn:hover{background:#e8f3fd;border-color:#b8dcf7}
+.toolbar svg{width:18px;height:18px}
+.split{flex:1;display:flex;min-height:0}
+.side{width:200px;flex:none;background:#f0f3f8;border-inline-end:1px solid var(--line);padding:12px 8px;overflow:auto}
+.side button{display:flex;gap:9px;align-items:center;width:100%;border:0;background:transparent;padding:10px;text-align:right;font-size:14px;min-height:42px}
+.side button:hover{background:#dcecfb}.side button.on{background:#cce4f8}
+.side svg{width:19px;height:19px;flex:none}
+.mainpane{flex:1;overflow:auto;padding:16px;min-width:0}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.fileitem{border:1px solid transparent;background:transparent;padding:14px 6px;display:grid;justify-items:center;gap:8px;font-size:13px;min-height:104px;color:var(--ink)}
+.fileitem:hover{background:#e5f1fc;border-color:#b8dcf7}
+.fileitem .fic{width:50px;height:50px;display:grid;place-items:center;color:#fff}
+.fileitem .fic svg{width:30px;height:30px}
+.crumbs{display:flex;gap:6px;align-items:center;flex:1;min-width:180px}
+.crumbs .path{flex:1;border:1px solid #c4ccd8;background:#fff;padding:9px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input.field,textarea.field,select.field{border:2px solid #b9c2d0;padding:10px 12px;font-size:15px;background:#fff;color:#111;min-height:44px}
+input.field:focus,textarea.field:focus,select.field:focus{outline:none;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);padding:18px}
+.card h3{margin:8px 0 6px;font-weight:500}
+.card .cic{width:52px;height:52px;display:grid;place-items:center;color:#fff}
+.card .cic svg{width:30px;height:30px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:52px;height:52px;border:3px solid transparent}
+.swatch.on{border-color:#111}
+.wpchoices{display:flex;gap:12px;flex-wrap:wrap}
+.wpchoice{width:150px;height:92px;border:3px solid transparent;padding:0}
+.wpchoice.on{border-color:var(--accent)}
+/* calculator */
+.calc{display:flex;flex-direction:column;height:100%;background:#f2f2f2}
+.calc .disp{padding:20px 18px 12px;text-align:left;direction:ltr}
+.calc .expr{color:var(--muted);min-height:22px;font-size:15px}
+.calc .val{font-size:46px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc .keys{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px}
+.calc .keys button{border:0;background:#fff;font-size:19px;min-height:52px}
+.calc .keys button:hover{background:#dcecfb}
+.calc .keys button.op{background:#e9edf3}
+.calc .keys button.eq{background:var(--accent);color:#fff}
+/* notepad / cmd */
+.notepad{flex:1;width:100%;border:0;resize:none;padding:16px;font-size:16px;line-height:1.9;background:#fff;color:#111}
+.notepad:focus{outline:none}
+.cmd{flex:1;background:#0c0c0c;color:#e8e8e8;font-family:Consolas,monospace;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.cmd input{background:transparent;border:0;color:#fff;font:inherit;width:70%;min-height:28px}
+.cmd input:focus{outline:none}
+/* mail */
+.maillist{display:grid;gap:2px}
+.mailitem{display:block;width:100%;text-align:right;border:0;background:#fff;padding:14px 16px;border-inline-start:4px solid transparent}
+.mailitem:hover{background:#eef5fd}.mailitem.on{border-inline-start-color:var(--accent);background:#e5f1fc}
+.mailitem b{display:block}.mailitem span{color:var(--muted);font-size:13px}
+.mailbody{background:#fff;padding:22px;line-height:2;white-space:pre-wrap}
+/* photos */
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.photo{border:0;padding:0;height:150px;position:relative;overflow:hidden;color:#fff;text-align:right}
+.photo span{position:absolute;bottom:8px;inset-inline-start:10px;text-shadow:0 1px 5px rgba(0,0,0,.7);font-size:14px}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.photoview{height:100%;display:flex;flex-direction:column;background:#111;color:#fff}
+.photoview .stage{flex:1;position:relative;min-height:240px}
+.photoview .stage svg{position:absolute;inset:0;width:100%;height:100%}
+/* media */
+.player{padding:22px;display:flex;flex-direction:column;gap:16px;height:100%}
+.album{width:min(240px,60vw);aspect-ratio:1;display:grid;place-items:center;color:#fff;margin:0 auto}
+.album svg{width:96px;height:96px}
+.seek{width:100%;accent-color:var(--accent);height:36px}
+.pcontrols{display:flex;justify-content:center;gap:14px;align-items:center}
+.pcontrols button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa3b5;background:#fff;display:grid;place-items:center;font-size:19px}
+.pcontrols button.main{width:68px;height:68px;background:var(--accent);color:#fff;border-color:var(--accent)}
+.tracklist{display:grid;gap:2px}
+.track{display:flex;gap:12px;align-items:center;border:0;background:#fff;padding:12px 14px;text-align:right;min-height:52px;width:100%}
+.track:hover{background:#eef5fd}.track.on{background:#e5f1fc}
+.track small{color:var(--muted);margin-inline-start:auto;direction:ltr}
+canvas.vid{width:100%;flex:1;background:#000;min-height:220px}
+/* weather / calendar / clock */
+.weatherhero{color:#fff;padding:28px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.weatherhero .temp{font-size:84px;font-weight:200;direction:ltr;line-height:1}
+.forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;padding:16px}
+.fday{background:#fff;border:1px solid var(--line);padding:16px;text-align:center}
+.fday .ft{font-size:26px;font-weight:300;direction:ltr}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .dow{text-align:center;color:var(--muted);padding:8px 0;font-size:13px}
+.calgrid .day{background:#fff;border:1px solid var(--line);min-height:64px;padding:8px;font-size:15px}
+.calgrid .day.dim{opacity:.35}
+.calgrid .day.today{background:var(--accent);color:#fff;font-weight:700}
+.clockwrap{display:flex;gap:30px;flex-wrap:wrap;align-items:center;justify-content:center;padding:24px}
+.analog{width:230px;height:230px;border-radius:50%;background:#fff;border:8px solid #223;position:relative;flex:none}
+.hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;background:#223;border-radius:4px}
+.hand.h{width:7px;height:58px;margin-left:-3.5px}.hand.m{width:5px;height:84px;margin-left:-2.5px}.hand.s{width:2px;height:96px;margin-left:-1px;background:#e81123}
+.analog::after{content:"";position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#223}
+.digital{font-size:52px;font-weight:200;direction:ltr;text-align:center}
+.tabs{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap}
+.tabs button{border:0;background:#e3e8f0;padding:10px 20px;min-height:42px;font-size:15px}
+.tabs button.on{background:var(--accent);color:#fff}
+/* paint */
+.paintbar{display:flex;gap:8px;align-items:center;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
+.pcolor{width:36px;height:36px;border:3px solid transparent;padding:0}
+.pcolor.on{border-color:#111}
+canvas.paint{flex:1;background:#fff;touch-action:none;width:100%;min-height:260px;cursor:crosshair}
+/* task manager / tables */
+table.tbl{width:100%;border-collapse:collapse;background:#fff}
+.tbl th,.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+.tbl th{background:#eef2f8;font-weight:500}
+.meter{height:8px;background:#e1e7f0;min-width:70px}.meter i{display:block;height:100%;background:var(--accent)}
+/* ie */
+.iepage{flex:1;overflow:auto;background:#fff;padding:26px;line-height:2}
+.iepage h2{font-size:34px}
+.iehero{background:linear-gradient(135deg,#0078d7,#00b7c3);color:#fff;padding:30px;margin:-26px -26px 20px}
+.linkbtn{border:0;background:none;color:var(--accent);padding:6px 4px;font-size:15px;min-height:36px}
+.linkbtn:hover{text-decoration:underline}
+.snakewrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;background:#10131c;color:#fff;height:100%}
+canvas.snake{background:#171c2a;border:2px solid #2c3550;max-width:92vw}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px}
+.dpad button{height:52px;border:0;background:#242c42;color:#fff;font-size:20px}
+@media(max-width:700px){.side{width:64px;padding:10px 4px}.side button{justify-content:center}.side button span{display:none}.pad{padding:16px}.calgrid .day{min-height:48px;padding:5px}}
+</style>
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var ICONS={
+folder:'<path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#f7c948"/><path d="M3 8h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#ffd970"/>',
+gear:'<path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>',
+globe:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+bag:'<path fill="currentColor" d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2h-2V6a1 1 0 0 0-2 0v2z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+image:'<rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M4 18l5-5 3 3 4-4 4 4" fill="none" stroke="currentColor" stroke-width="2"/>',
+music:'<path fill="currentColor" d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.4 0 .8.1 1.1.3V5l11-2v12.5a2.5 2.5 0 1 1-1.4-2.3V6L9.6 7.6z"/>',
+video:'<rect x="3" y="6" width="13" height="12" fill="currentColor"/><path d="M16 10l5-3v10l-5-3z" fill="currentColor"/>',
+cloud:'<path fill="currentColor" d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.3 11 3.8 3.8 0 0 1 17.5 18z"/><circle cx="17.5" cy="6.5" r="3" fill="#ffd23e"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/><rect x="7" y="13" width="4" height="4" fill="currentColor"/>',
+clock:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2"/>',
+calc:'<rect x="5" y="3" width="14" height="18" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6" width="8" height="3.4" fill="currentColor"/><path fill="currentColor" d="M8 12h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2zM8 15.5h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2z"/>',
+note:'<path fill="currentColor" d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5" fill="rgba(0,0,0,.25)"/><path d="M9 12h7M9 16h7" stroke="#fff" stroke-width="1.6"/>',
+brush:'<path fill="currentColor" d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L8 12.6V16h3.4l9.3-9.3a2.4 2.4 0 0 0 0-3.4zM6 18c-1.7 0-3 1.3-3 3 1.7 0 3-1.3 3-3z"/>',
+terminal:'<rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l4 3-4 3M13 16h5" fill="none" stroke="currentColor" stroke-width="2"/>',
+chart:'<path d="M4 4v16h16" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M8 16v-5h3v5zm5 0V8h3v8zm5 0v-8h3v8z" transform="translate(-1 0)"/>',
+desktop:'<rect x="3" y="4" width="18" height="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="2"/>',
+search:'<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4"/>',
+share:'<circle cx="6" cy="12" r="2.6" fill="currentColor"/><circle cx="17" cy="5" r="2.6" fill="currentColor"/><circle cx="17" cy="19" r="2.6" fill="currentColor"/><path d="M8.3 10.8l6.4-4.4M8.3 13.2l6.4 4.4" stroke="currentColor" stroke-width="1.8"/>',
+devices:'<rect x="2" y="5" width="13" height="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16" y="9" width="6" height="11" fill="none" stroke="currentColor" stroke-width="2"/>',
+power:'<path d="M12 3v8" stroke="currentColor" stroke-width="2.4"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+user:'<circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6z" fill="currentColor"/>',
+file:'<path fill="currentColor" d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4" fill="rgba(0,0,0,.25)"/>',
+trash:'<path fill="currentColor" d="M5 6h14l-1.2 14H6.2zM9 6V4h6v2h5v2H4V6z"/>',
+pc:'<rect x="3" y="4" width="18" height="12" fill="currentColor"/><path d="M2 19h20l-1.5 2h-17z" fill="currentColor"/>',
+wifi:'<path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M9 17a4.5 4.5 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="20" r="1.7" fill="currentColor"/>',
+volume:'<path fill="currentColor" d="M4 9v6h4l6 5V4L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/>',
+battery:'<rect x="2" y="8" width="18" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="11" height="4" fill="currentColor"/><path d="M22 11v2" stroke="currentColor" stroke-width="2.4"/>',
+doc:'<path fill="currentColor" d="M6 2h8l4 4v16H6z"/><path d="M9 11h6M9 15h6" stroke="#fff" stroke-width="1.6"/>',
+game:'<path fill="currentColor" d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.4 0-2.6-.6-3.5-1.5h-3C9.6 17.4 8.4 18 7 18a5 5 0 0 1-5-5c0-2.8 2.2-5 5-5z"/><path d="M8 11v4M6 13h4" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="11.5" r="1.2" fill="#fff"/><circle cx="18.5" cy="14" r="1.2" fill="#fff"/>',
+news:'<rect x="3" y="5" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 9h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="8" width="6" height="5" fill="currentColor"/><path d="M6 16h9M6 18.5h9" stroke="currentColor" stroke-width="1.6"/>',
+map:'<path fill="currentColor" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/>',
+people:'<circle cx="9" cy="9" r="3.5" fill="currentColor"/><path d="M2.5 20c.8-3.6 3.4-5.4 6.5-5.4s5.7 1.8 6.5 5.4z" fill="currentColor"/><circle cx="17.5" cy="10" r="2.8" fill="currentColor" opacity=".65"/><path d="M16 14.8c2.8.2 4.8 1.9 5.5 5.2h-4.2c-.3-2.2-1-3.9-1.3-5.2z" fill="currentColor" opacity=".65"/>',
+skydrive:'<path fill="currentColor" d="M7 19a4.5 4.5 0 0 1-.4-9A6.5 6.5 0 0 1 19.4 12 4 4 0 0 1 18.5 19z"/>'
+};
+function icon(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.file)+'</svg>'}
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function faNum(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+function pad2(n){return (n<10?"0":"")+n}
+var FA_DAYS=["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+var FA_MON=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+function dateFa(d){return FA_DAYS[d.getDay()]+"، "+faNum(d.getDate())+" "+FA_MON[d.getMonth()]+" "+faNum(d.getFullYear())}
+function timeStr(d){return pad2(d.getHours())+":"+pad2(d.getMinutes())}
+function toast(title,msg){var t=$("#toast");t.innerHTML="<b></b><span></span>";t.querySelector("b").textContent=title;t.querySelector("span").textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},4200)}
+function download(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+</script>
+<script>
+var APPS=[
+ {id:"desktop",title:"دسکتاپ",en:"Desktop",icon:"desktop",color:"#0078d7",group:"اصلی",wide:1},
+ {id:"explorer",title:"فایل اکسپلورر",en:"File Explorer",icon:"folder",color:"#d83b01",group:"اصلی",wide:1,w:860,h:560},
+ {id:"ie",title:"اینترنت اکسپلورر",en:"Internet Explorer",icon:"globe",color:"#1b88c9",group:"اصلی",w:880,h:580,max:1},
+ {id:"store",title:"فروشگاه",en:"Store",icon:"bag",color:"#107c10",group:"اصلی",w:860,h:580,max:1},
+ {id:"mail",title:"ایمیل",en:"Mail",icon:"mail",color:"#0078d7",group:"اصلی",wide:1,w:880,h:560,max:1},
+ {id:"photos",title:"عکس‌ها",en:"Photos",icon:"image",color:"#5c2e91",group:"اصلی",w:860,h:580,max:1},
+ {id:"music",title:"موسیقی",en:"Music",icon:"music",color:"#d83b01",group:"برنامه‌ها",w:760,h:600,max:1},
+ {id:"video",title:"ویدیو",en:"Video",icon:"video",color:"#b4009e",group:"برنامه‌ها",w:820,h:560,max:1},
+ {id:"weather",title:"آب‌وهوا",en:"Weather",icon:"cloud",color:"#2d7dd2",group:"برنامه‌ها",wide:1,w:820,h:540,max:1},
+ {id:"calendar",title:"تقویم",en:"Calendar",icon:"calendar",color:"#5c2e91",group:"برنامه‌ها",w:820,h:580},
+ {id:"clock",title:"ساعت",en:"Clock",icon:"clock",color:"#333f50",group:"برنامه‌ها",w:760,h:560},
+ {id:"news",title:"خبرها",en:"News",icon:"news",color:"#c50f1f",group:"برنامه‌ها",w:820,h:560,max:1},
+ {id:"maps",title:"نقشه‌ها",en:"Maps",icon:"map",color:"#107c10",group:"برنامه‌ها",w:820,h:560},
+ {id:"people",title:"مخاطب‌ها",en:"People",icon:"people",color:"#e81123",group:"برنامه‌ها",w:760,h:540},
+ {id:"skydrive",title:"وان‌درایو",en:"OneDrive",icon:"skydrive",color:"#094ab2",group:"برنامه‌ها",w:820,h:540},
+ {id:"calc",title:"ماشین‌حساب",en:"Calculator",icon:"calc",color:"#333f50",group:"ابزارها",w:380,h:560},
+ {id:"notepad",title:"دفترچه یادداشت",en:"Notepad",icon:"note",color:"#2d7dd2",group:"ابزارها",w:720,h:520},
+ {id:"paint",title:"نقاشی",en:"Paint",icon:"brush",color:"#ffb900",group:"ابزارها",w:860,h:600},
+ {id:"cmd",title:"خط فرمان",en:"Command Prompt",icon:"terminal",color:"#111111",group:"ابزارها",w:760,h:500},
+ {id:"taskmgr",title:"مدیر وظایف",en:"Task Manager",icon:"chart",color:"#5c2e91",group:"ابزارها",w:820,h:540},
+ {id:"settings",title:"تنظیمات",en:"PC Settings",icon:"gear",color:"#5c2e91",group:"ابزارها",wide:1,w:860,h:580,max:1},
+ {id:"control",title:"کنترل پنل",en:"Control Panel",icon:"gear",color:"#0078d7",group:"ابزارها",w:820,h:560}
+];
+var appById={};APPS.forEach(function(a){appById[a.id]=a});
+var wins={},zTop=10,installed={},extraDesktop=[];
+function show(id){$$(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});document.body.classList.toggle("shell",id==="start"||id==="desktop")}
+function goStart(){show("start");hideCharms()}
+function goDesktop(){show("desktop");hideCharms()}
+/* ---------- start tiles ---------- */
+function tileInfo(a){
+ if(a.id==="weather")return '<span class="tinfo">تهران · آفتابی</span><span class="big">24°</span>';
+ if(a.id==="mail")return '<span class="badge">۳</span><span class="tinfo">۳ ایمیل خوانده‌نشده</span>';
+ if(a.id==="calendar"){var d=new Date();return '<span class="big">'+faNum(d.getDate())+'</span><span class="tinfo">'+FA_DAYS[d.getDay()]+'</span>'}
+ if(a.id==="clock")return '<span class="big livetile">--:--</span>';
+ if(a.id==="photos")return '<span class="tinfo">آلبوم طبیعت و شهر</span>';
+ if(a.id==="store")return '<span class="tinfo">برنامه‌های نمایشی برای نصب</span>';
+ if(a.id==="desktop")return '<span class="tinfo">بازگشت به دسکتاپ کلاسیک</span>';
+ if(a.id==="explorer")return '<span class="tinfo">اسناد، عکس‌ها، دانلودها…</span>';
+ return "";
+}
+function buildTiles(){
+ var groups={};APPS.forEach(function(a){(groups[a.group]=groups[a.group]||[]).push(a)});
+ var html="";
+ Object.keys(groups).forEach(function(g){
+  html+='<div class="tgroup"><h3>'+g+'</h3>';
+  groups[g].forEach(function(a){
+   html+='<button class="tile'+(a.wide?" wide":"")+'" data-app="'+a.id+'" style="background:'+a.color+'">'+icon(a.icon)+tileInfo(a)+'<span class="tname">'+a.title+'</span></button>';
+  });
+  html+="</div>";
+ });
+ $("#tiles").innerHTML=html;
+ $$("#tiles .tile").forEach(function(t){t.addEventListener("click",function(){openApp(t.dataset.app)})});
+ tickClock();
+}
+function buildDesktopIcons(){
+ var items=[
+  {app:"explorer",label:"این رایانه",ic:"pc",bg:"transparent"},
+  {app:"explorer",label:"فایل اکسپلورر",ic:"folder",bg:"transparent"},
+  {app:"ie",label:"اینترنت اکسپلورر",ic:"globe",bg:"#1b88c9"},
+  {app:"notepad",label:"دفترچه یادداشت",ic:"note",bg:"#2d7dd2"},
+  {app:"paint",label:"نقاشی",ic:"brush",bg:"#ffb900"},
+  {app:"calc",label:"ماشین‌حساب",ic:"calc",bg:"#333f50"},
+  {app:"control",label:"کنترل پنل",ic:"gear",bg:"#0078d7"},
+  {app:"__trash",label:"سطل بازیافت",ic:"trash",bg:"transparent"}
+ ];
+ if(installed.snake)items.push({app:"snake",label:"بازی مار",ic:"game",bg:"#107c10"});
+ extraDesktop.forEach(function(n){items.push({app:"explorer",label:n,ic:"folder",bg:"transparent"})});
+ $("#dicons").innerHTML=items.map(function(it,i){
+  var inner=it.bg==="transparent"?icon(it.ic):'<span class="dic" style="background:'+it.bg+'">'+icon(it.ic)+"</span>";
+  return '<button class="dicon" data-i="'+i+'">'+inner+"<span>"+esc(it.label)+"</span></button>";
+ }).join("");
+ $$("#dicons .dicon").forEach(function(b){b.addEventListener("click",function(){
+  var it=items[+b.dataset.i];
+  if(it.app==="__trash"){toast("سطل بازیافت","سطل بازیافت خالی است. (نمایشی)");return}
+  openApp(it.app);
+ })});
+}
+/* ---------- window manager ---------- */
+function openApp(id,arg){
+ if(id==="desktop"){goDesktop();return}
+ var a=appById[id]||{id:id,title:id,en:id,icon:"file",color:"#0078d7",w:760,h:540};
+ if(id==="snake")a={id:"snake",title:"بازی مار",en:"Snake",icon:"game",color:"#107c10",w:520,h:660};
+ goDesktop();
+ if(wins[id]){var w=wins[id];w.el.classList.remove("min");focusWin(id);if(arg&&w.onArg)w.onArg(arg);updateTaskbar();return}
+ var el=document.createElement("div");el.className="win";el.dataset.app=id;
+ var vw=window.innerWidth,vh=window.innerHeight-52;
+ var wdt=Math.min(a.w||760,vw-8),hgt=Math.min(a.h||540,vh-8);
+ var off=(Object.keys(wins).length%5)*34;
+ el.style.width=wdt+"px";el.style.height=hgt+"px";
+ el.style.top=Math.max(4,Math.min(30+off,vh-hgt-4))+"px";
+ el.style.insetInlineStart=Math.max(4,Math.min(60+off,vw-wdt-4))+"px";
+ if(a.max||vw<700)el.classList.add("max");
+ el.innerHTML='<div class="winbar"><span class="wicon" style="background:'+a.color+'">'+icon(a.icon)+'</span><span class="wtitle">'+a.title+" — "+a.en+'</span><span class="wctl"><button data-act="min" aria-label="کمینه">—</button><button data-act="max" aria-label="بیشینه">▢</button><button data-act="close" class="close" aria-label="بستن">✕</button></span></div><div class="winbody"></div><div class="resize"></div>';
+ $("#wins").appendChild(el);
+ var win={el:el,app:a,body:$(".winbody",el),timers:[],onArg:null,cleanup:null};
+ wins[id]=win;
+ el.addEventListener("pointerdown",function(){focusWin(id)});
+ $$(".wctl button",el).forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();winAction(id,b.dataset.act)})});
+ dragify(el,$(".winbar",el));
+ resizify(el,$(".resize",el));
+ $(".winbar",el).addEventListener("dblclick",function(){winAction(id,"max")});
+ focusWin(id);
+ if(RENDER[id])RENDER[id](win.body,win,arg);
+ updateTaskbar();
+}
+function focusWin(id){if(wins[id])wins[id].el.style.zIndex=++zTop;updateTaskbar()}
+function winAction(id,act){
+ var w=wins[id];if(!w)return;
+ if(act==="close"){w.timers.forEach(clearInterval);if(w.cleanup)w.cleanup();w.el.remove();delete wins[id]}
+ else if(act==="min"){w.el.classList.add("min")}
+ else if(act==="max"){w.el.classList.toggle("max");if(w.onResize)w.onResize()}
+ updateTaskbar();
+}
+function activeId(){var best=null,bz=-1;Object.keys(wins).forEach(function(id){var w=wins[id];if(!w.el.classList.contains("min")&&+w.el.style.zIndex>bz){bz=+w.el.style.zIndex;best=id}});return best}
+function updateTaskbar(){
+ var act=activeId();
+ $("#taskbtns").innerHTML=Object.keys(wins).map(function(id){
+  var a=wins[id].app;
+  return '<button class="taskbtn'+(id===act?" active":"")+'" data-app="'+id+'">'+icon(a.icon)+"<span>"+a.title+"</span></button>";
+ }).join("");
+ $$("#taskbtns .taskbtn").forEach(function(b){b.addEventListener("click",function(){
+  var id=b.dataset.app,w=wins[id];
+  if(id===activeId()&&!w.el.classList.contains("min"))w.el.classList.add("min");
+  else{w.el.classList.remove("min");focusWin(id)}
+  updateTaskbar();
+ })});
+}
+function dragify(el,handle){
+ handle.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".wctl")||el.classList.contains("max"))return;
+  var r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+  handle.setPointerCapture(e.pointerId);
+  function mv(ev){
+   var x=Math.min(Math.max(ev.clientX-dx,-r.width+120),window.innerWidth-80);
+   var y=Math.min(Math.max(ev.clientY-dy,0),window.innerHeight-100);
+   el.style.left=x+"px";el.style.top=y+"px";el.style.insetInlineStart="auto";el.style.right="auto";
+  }
+  function up(){handle.removeEventListener("pointermove",mv);handle.removeEventListener("pointerup",up)}
+  handle.addEventListener("pointermove",mv);handle.addEventListener("pointerup",up);
+ });
+}
+function resizify(el,handle){
+ handle.addEventListener("pointerdown",function(e){
+  if(el.classList.contains("max"))return;
+  e.stopPropagation();
+  var r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,rtl=document.dir==="rtl";
+  handle.setPointerCapture(e.pointerId);
+  function mv(ev){
+   var dw=(ev.clientX-sx)*(rtl?-1:1);
+   el.style.width=Math.max(300,r.width+dw)+"px";
+   el.style.height=Math.max(220,r.height+ev.clientY-sy)+"px";
+  }
+  function up(){handle.removeEventListener("pointermove",mv);handle.removeEventListener("pointerup",up);var id=el.dataset.app;if(wins[id]&&wins[id].onResize)wins[id].onResize()}
+  handle.addEventListener("pointermove",mv);handle.addEventListener("pointerup",up);
+ });
+}
+</script>
+<script>
+var FS={
+ "خانه":[{n:"اسناد",t:"folder"},{n:"عکس‌ها",t:"folder"},{n:"موسیقی",t:"folder"},{n:"دانلودها",t:"folder"},{n:"ویدیوها",t:"folder"},{n:"یادداشت من.txt",t:"note"},{n:"برنامه روزانه.txt",t:"note"}],
+ "اسناد":[{n:"رزومه.docx",t:"doc"},{n:"بودجه.xlsx",t:"doc"},{n:"ارائه.pptx",t:"doc"},{n:"یادداشت من.txt",t:"note"}],
+ "عکس‌ها":[{n:"غروب کوهستان",t:"image"},{n:"ساحل دریا",t:"image"},{n:"شهر در شب",t:"image"},{n:"جنگل سبز",t:"image"}],
+ "موسیقی":[{n:"آهنگ صبحگاهی.mp3",t:"music"},{n:"ملودی باران.mp3",t:"music"},{n:"سفر جاده‌ای.mp3",t:"music"}],
+ "دانلودها":[{n:"راهنمای شبیه‌ساز.pdf",t:"doc"},{n:"عکس پس‌زمینه.jpg",t:"image"}],
+ "ویدیوها":[{n:"موج‌های دریا.mp4",t:"video"},{n:"پرواز بر فراز شهر.mp4",t:"video"}]
+};
+var RENDER={};
+RENDER.explorer=function(body,win,arg){
+ var cur="خانه",hist=["خانه"];
+ body.innerHTML='<div class="app"><div class="toolbar"><button data-nav="back">→ بازگشت</button><button data-nav="up">↑ بالا</button><div class="crumbs"><div class="path"></div></div><input class="field" placeholder="جستجو در پوشه…" style="min-height:38px;padding:7px 10px"></div><div class="split"><div class="side"></div><div class="mainpane"><div class="filegrid"></div><p class="muted small status"></p></div></div></div>';
+ var side=$(".side",body),grid=$(".filegrid",body),path=$(".path",body),status=$(".status",body),search=$("input",body);
+ var places=[["خانه","pc"],["اسناد","doc"],["عکس‌ها","image"],["موسیقی","music"],["دانلودها","folder"],["ویدیوها","video"]];
+ function renderSide(){side.innerHTML=places.map(function(p){return '<button data-p="'+p[0]+'" class="'+(p[0]===cur?"on":"")+'">'+icon(p[1])+"<span>"+p[0]+"</span></button>"}).join("");
+  $$("button",side).forEach(function(b){b.addEventListener("click",function(){go(b.dataset.p)})})}
+ function go(name){cur=name;hist.push(name);draw()}
+ function draw(){
+  renderSide();path.textContent="این رایانه  ›  "+cur;
+  var q=search.value.trim();
+  var items=(FS[cur]||[]).filter(function(f){return !q||f.n.indexOf(q)>-1});
+  var colors={folder:"transparent",doc:"#2b579a",note:"#2d7dd2",image:"#5c2e91",music:"#d83b01",video:"#b4009e"};
+  grid.innerHTML=items.map(function(f,i){
+   var ic=f.t==="folder"?"folder":f.t;
+   return '<button class="fileitem" data-i="'+i+'"><span class="fic" style="background:'+colors[f.t]+'">'+icon(ic)+"</span><span>"+f.n+"</span></button>";
+  }).join("")||'<p class="muted">موردی پیدا نشد.</p>';
+  status.textContent=faNum(items.length)+" مورد";
+  $$(".fileitem",grid).forEach(function(b){b.addEventListener("click",function(){
+   var f=items[+b.dataset.i];
+   if(f.t==="folder")go(f.n);
+   else if(f.t==="note")openApp("notepad",f.n);
+   else if(f.t==="image")openApp("photos",f.n);
+   else if(f.t==="music")openApp("music",f.n);
+   else if(f.t==="video")openApp("video",f.n);
+   else toast(f.n,"این فایل در شبیه‌ساز فقط نمایشی است.");
+  })});
+ }
+ $$("[data-nav]",body).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.nav==="back"&&hist.length>1){hist.pop();cur=hist[hist.length-1];draw()}
+  else if(b.dataset.nav==="up"){go("خانه")}
+ })});
+ search.addEventListener("input",draw);
+ win.onArg=function(a){if(FS[a])go(a)};
+ if(arg&&FS[arg])cur=arg;
+ draw();
+};
+function settingsHTML(){
+ return '<div class="app"><div class="split"><div class="side">'+
+ [["شخصی‌سازی","image"],["حساب‌ها","user"],["شبکه","wifi"],["درباره سیستم","pc"]].map(function(s,i){return '<button data-tab="'+i+'" class="'+(i===0?"on":"")+'">'+icon(s[1])+"<span>"+s[0]+"</span></button>"}).join("")+
+ '</div><div class="mainpane" id="setpane"></div></div></div>';
+}
+function wireSettings(body,win){
+ var pane=$("#setpane",body);
+ var accents=["#0078d7","#5c2e91","#107c10","#d83b01","#e81123","#b4009e","#008272","#333f50"];
+ function tab(i){
+  $$("[data-tab]",body).forEach(function(b){b.classList.toggle("on",+b.dataset.tab===i)});
+  if(i===0){
+   pane.innerHTML="<h2>شخصی‌سازی</h2><p class='muted'>رنگ تأکیدی و پس‌زمینه دسکتاپ را عوض کنید؛ همان لحظه اعمال می‌شود.</p><h3>رنگ تأکیدی</h3><div class='swatches'>"+
+   accents.map(function(c){return '<button class="swatch" data-c="'+c+'" style="background:'+c+'" aria-label="رنگ"></button>'}).join("")+
+   "</div><h3>پس‌زمینه دسکتاپ</h3><div class='wpchoices'>"+
+   ["linear-gradient(155deg,#00b7c3,#0078d7 50%,#1b3a8f)","linear-gradient(155deg,#f7630c,#c50f1f 55%,#5c2e91)","linear-gradient(155deg,#0f7b4d,#0b5a6e 55%,#123a7a)","linear-gradient(160deg,#3b3b98,#1d1d4d 60%,#0b0b24)"].map(function(g,j){return '<button class="wpchoice" data-wp="'+j+'" style="background:'+g+'" aria-label="پس‌زمینه"></button>'}).join("")+
+   "</div><h3>رنگ صفحه شروع</h3><div class='swatches'>"+
+   ["#2b2b63","#0b3d5c","#3d0b4f","#0d4d33","#5c1a1a"].map(function(c){return '<button class="swatch" data-sb="'+c+'" style="background:'+c+'" aria-label="رنگ شروع"></button>'}).join("")+"</div>";
+   $$("[data-c]",pane).forEach(function(b){b.addEventListener("click",function(){document.documentElement.style.setProperty("--accent",b.dataset.c);toast("شخصی‌سازی","رنگ تأکیدی عوض شد.")})});
+   $$("[data-wp]",pane).forEach(function(b){b.addEventListener("click",function(){var w=$("#wallpaper");w.className=+b.dataset.wp?"wp"+(+b.dataset.wp+1):"";w.id="wallpaper";toast("شخصی‌سازی","پس‌زمینه دسکتاپ عوض شد.")})});
+   $$("[data-sb]",pane).forEach(function(b){b.addEventListener("click",function(){document.documentElement.style.setProperty("--startbg",b.dataset.sb);toast("شخصی‌سازی","رنگ صفحه شروع عوض شد. دکمه شروع را بزنید تا ببینید.")})});
+  }else if(i===1){
+   pane.innerHTML="<h2>حساب‌ها</h2><div class='card' style='display:flex;gap:16px;align-items:center'><div class='uav' style='width:72px;height:72px;background:linear-gradient(145deg,#ffb900,#f7630c);display:grid;place-items:center;font-size:34px;font-weight:700;color:#fff'>ا</div><div><h3 style='margin:0'>امیر</h3><p class='muted' style='margin:4px 0'>amir@simulator.local · مدیر شبیه‌ساز</p></div></div><p style='margin-top:16px'><button class='btn ghost' id='locknow'>قفل کردن صفحه</button></p>";
+   $("#locknow",pane).addEventListener("click",function(){show("lock")});
+  }else if(i===2){
+   pane.innerHTML="<h2>شبکه</h2><div class='cards'>"+[["Wi-Fi خانه","متصل · سیگنال عالی"],["Wi-Fi همسایه","در دسترس"],["حالت هواپیما","خاموش"]].map(function(n){return "<div class='card'><div class='cic' style='background:#0078d7'>"+icon("wifi")+"</div><h3>"+n[0]+"</h3><p class='muted'>"+n[1]+" (نمایشی)</p></div>"}).join("")+"</div>";
+  }else{
+   pane.innerHTML="<h2>درباره سیستم</h2><table class='tbl'><tr><th>نام</th><td>شبیه‌ساز ویندوز 8.1 (برنامه مرورگری)</td></tr><tr><th>نسخه</th><td>Build نمایشی 6.3-SIM</td></tr><tr><th>کاربر</th><td>امیر</td></tr><tr><th>توضیح</th><td>این برنامه سیستم‌عامل واقعی مایکروسافت نیست و فایل ISO/EXE ویندوز ندارد؛ فقط ظاهر و کارکردهای آن را شبیه‌سازی می‌کند.</td></tr></table>";
+  }
+ }
+ $$("[data-tab]",body).forEach(function(b){b.addEventListener("click",function(){tab(+b.dataset.tab)})});
+ tab(0);
+}
+RENDER.settings=function(body,win){body.innerHTML=settingsHTML();wireSettings(body,win)};
+RENDER.control=function(body,win){
+ var items=[["settings","سیستم و امنیت","gear","#0078d7"],["settings","شبکه و اینترنت","wifi","#107c10"],["settings","حساب‌های کاربری","user","#d83b01"],["settings","ظاهر و شخصی‌سازی","image","#5c2e91"],["explorer","برنامه‌ها و ویژگی‌ها","bag","#b4009e"],["clock","ساعت، زبان و منطقه","clock","#333f50"],["taskmgr","مدیر وظایف","chart","#e81123"],["cmd","ابزارهای مدیریتی","terminal","#111"]];
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>کنترل پنل</h2><p class="muted">همه بخش‌ها را تنظیم کنید</p><div class="cards">'+
+ items.map(function(it){return '<button class="card" data-app="'+it[0]+'" style="text-align:right;cursor:pointer"><span class="cic" style="background:'+it[3]+'">'+icon(it[2])+'</span><h3>'+it[1]+'</h3></button>'}).join("")+"</div></div></div>";
+ $$("[data-app]",body).forEach(function(b){b.addEventListener("click",function(){openApp(b.dataset.app)})});
+};
+RENDER.ie=function(body,win){
+ var pages={
+  "خانه":'<div class="iehero"><h2>به اینترنت اکسپلورر نمایشی خوش آمدید</h2><p>این مرورگر داخل شبیه‌ساز است و صفحه‌های واقعی اینترنت را باز نمی‌کند؛ چند صفحه نمونه دارد.</p></div><h3>صفحه‌های نمونه</h3><p><button class="linkbtn" data-page="خبرها">خبرهای امروز</button><br><button class="linkbtn" data-page="ورزش">ورزش</button><br><button class="linkbtn" data-page="فناوری">فناوری</button></p>',
+  "خبرها":'<h2>خبرهای امروز (نمایشی)</h2><p>این متن نمونه است تا حس مرور وب در ویندوز 8.1 را تجربه کنید. برای خبر واقعی از مرورگر اصلی گوشی یا رایانه‌تان استفاده کنید.</p><p><button class="linkbtn" data-page="خانه">بازگشت به خانه</button></p>',
+  "ورزش":'<h2>ورزش (نمایشی)</h2><p>نتایج زنده در این شبیه‌ساز وجود ندارد؛ این صفحه فقط نمونه چیدمان است.</p><p><button class="linkbtn" data-page="خانه">بازگشت به خانه</button></p>',
+  "فناوری":'<h2>فناوری (نمایشی)</h2><p>ویندوز 8.1 در سال ۲۰۱۳ عرضه شد و پشتیبانی آن در ۱۰ ژانویه ۲۰۲۳ پایان یافت. این شبیه‌ساز برای یادآوری آن دوران ساخته شده است.</p><p><button class="linkbtn" data-page="خانه">بازگشت به خانه</button></p>'
+ };
+ body.innerHTML='<div class="app"><div class="toolbar"><button data-nav="home">⌂ خانه</button><div class="crumbs"><input class="field addr" value="sim://خانه" style="flex:1;min-height:38px;padding:7px 10px;direction:ltr;text-align:left"></div><button data-nav="go">رفتن</button></div><div class="iepage"></div></div>';
+ var page=$(".iepage",body),addr=$(".addr",body);
+ function go(name){
+  if(!pages[name]){page.innerHTML="<h2>صفحه پیدا نشد</h2><p>در این مرورگر نمایشی فقط این صفحه‌ها هست: خانه، خبرها، ورزش، فناوری.</p><p><button class='linkbtn' data-page='خانه'>خانه</button></p>"}
+  else page.innerHTML=pages[name];
+  addr.value="sim://"+name;
+  $$("[data-page]",page).forEach(function(b){b.addEventListener("click",function(){go(b.dataset.page)})});
+ }
+ $$("[data-nav]",body).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.nav==="home")go("خانه");
+  else go(addr.value.replace(/^sim:\/\//,"").trim()||"خانه");
+ })});
+ addr.addEventListener("keydown",function(e){if(e.key==="Enter")go(addr.value.replace(/^sim:\/\//,"").trim()||"خانه")});
+ go("خانه");
+};
+RENDER.store=function(body,win){
+ var items=[
+  {id:"snake",name:"بازی مار",desc:"مار کلاسیک؛ بعد از نصب به صفحه شروع و دسکتاپ اضافه می‌شود و واقعاً قابل بازی است.",color:"#107c10",ic:"game",price:"رایگان"},
+  {id:"weather",name:"آب‌وهوا",desc:"پیش‌بینی نمایشی شهرها.",color:"#2d7dd2",ic:"cloud",price:"رایگان"},
+  {id:"news",name:"خبرها",desc:"صفحه خبر نمایشی.",color:"#c50f1f",ic:"news",price:"رایگان"},
+  {id:"paint",name:"نقاشی",desc:"بوم نقاشی ساده و واقعی.",color:"#ffb900",ic:"brush",price:"رایگان"},
+  {id:"music",name:"موسیقی",desc:"پخش‌کننده ملودی‌های ساخته‌شده در مرورگر.",color:"#d83b01",ic:"music",price:"رایگان"},
+  {id:"calc",name:"ماشین‌حساب",desc:"محاسبه واقعی چهار عمل اصلی.",color:"#333f50",ic:"calc",price:"رایگان"}
+ ];
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto;background:#f7f9fc;height:100%"><h2>فروشگاه</h2><p class="muted">فروشگاه نمایشی شبیه‌ساز — خرید واقعی انجام نمی‌شود.</p><div class="cards">'+
+ items.map(function(it){return '<div class="card"><span class="cic" style="background:'+it.color+'">'+icon(it.ic)+'</span><h3>'+it.name+'</h3><p class="muted small">'+it.desc+'</p><p><b>'+it.price+'</b></p><button class="btn" data-inst="'+it.id+'">'+(installed[it.id]?"نصب شده — باز کردن":"نصب")+"</button></div>"}).join("")+"</div></div></div>";
+ $$("[data-inst]",body).forEach(function(b){b.addEventListener("click",function(){
+  var id=b.dataset.inst;
+  if(installed[id]||appById[id]){openApp(id);return}
+  b.disabled=true;b.textContent="در حال نصب… ۰٪";
+  var p=0;var t=setInterval(function(){p+=20;b.textContent="در حال نصب… "+faNum(p)+"٪";
+   if(p>=100){clearInterval(t);installed[id]=true;b.disabled=false;b.textContent="نصب شده — باز کردن";buildTiles();buildDesktopIcons();
+toast("فروشگاه","«بازی مار» نصب شد و به صفحه شروع اضافه شد.")}},220);
+  win.timers.push(t);
+ })});
+};
+var MAILS=[
+ {from:"تیم شبیه‌ساز",subj:"به ویندوز 8.1 نمایشی خوش آمدید",body:"سلام امیر!\n\nاین ایمیل نمونه داخل شبیه‌ساز است. می‌توانید برنامه‌ها را از صفحه شروع باز کنید، پنجره‌ها را جابه‌جا کنید و از نوار Charms جستجو کنید.\n\nموفق باشید!",unread:1},
+ {from:"فروشگاه",subj:"بازی مار در فروشگاه",body:"سلام!\n\nبازی مار را از فروشگاه نمایشی نصب کنید تا به صفحه شروع اضافه شود.\n\n(پیام نمایشی)",unread:1},
+ {from:"تقویم",subj:"یادآوری امروز",body:"برنامه امروزتان را در برنامه تقویم ببینید.\n\n(پیام نمایشی)",unread:1},
+ {from:"پشتیبانی",subj:"درباره این برنامه",body:"این برنامه فقط شبیه‌ساز ظاهر ویندوز 8.1 است و سیستم‌عامل واقعی مایکروسافت نیست.",unread:0}
+];
+RENDER.mail=function(body,win){
+ var cur=0;
+ body.innerHTML='<div class="app"><div class="toolbar"><button data-act="new">✎ ایمیل جدید</button><button data-act="refresh">↻ تازه‌سازی</button></div><div class="split"><div class="mainpane" style="flex:0 0 min(340px,55%);border-inline-end:1px solid var(--line);padding:10px"><div class="maillist"></div></div><div class="mainpane reading"></div></div></div>';
+ var list=$(".maillist",body),reading=$(".reading",body);
+ function drawList(){
+  list.innerHTML=MAILS.map(function(m,i){return '<button class="mailitem'+(i===cur?" on":"")+'" data-i="'+i+'"><b>'+(m.unread?"● ":"")+esc(m.from)+'</b><span>'+esc(m.subj)+"</span></button>"}).join("");
+  $$(".mailitem",list).forEach(function(b){b.addEventListener("click",function(){cur=+b.dataset.i;MAILS[cur].unread=0;drawList();drawRead()})});
+ }
+ function drawRead(){
+  var m=MAILS[cur];
+  reading.innerHTML='<div class="mailbody"><h2 style="font-size:26px">'+esc(m.subj)+'</h2><p class="muted">از: '+esc(m.from)+'</p><hr style="border:0;border-top:1px solid var(--line)">'+m.body.replace(/</g,"&lt;")+"</div>";
+ }
+ $$("[data-act]",body).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.act==="refresh"){toast("ایمیل","صندوق ورودی تازه شد. (نمایشی)");return}
+  reading.innerHTML='<div class="mailbody"><h2 style="font-size:26px">ایمیل جدید</h2><p><input class="field" id="mto" placeholder="گیرنده" style="width:100%"></p><p><input class="field" id="msubj" placeholder="موضوع" style="width:100%"></p><p><textarea class="field" id="mbody" rows="7" placeholder="متن ایمیل…" style="width:100%;resize:vertical"></textarea></p><button class="btn" id="msend">ارسال (داخل شبیه‌ساز)</button></div>';
+  $("#msend",reading).addEventListener("click",function(){
+   var subj=$("#msubj",reading).value.trim()||"(بدون موضوع)";
+   MAILS.unshift({from:"امیر (ارسال‌شده)",subj:subj,body:$("#mbody",reading).value||"",unread:0});
+   cur=0;drawList();drawRead();toast("ایمیل","ایمیل داخل شبیه‌ساز ذخیره شد؛ ایمیل واقعی ارسال نشد.");
+  });
+ })});
+ drawList();drawRead();
+};
+</script>
+<script>
+function sceneSVG(kind){
+ var sky={sunset:["#ff9a3d","#c50f1f"],sea:["#37c8e8","#0b5a9e"],city:["#1d1d4d","#5c2e91"],forest:["#8fe3a8","#0f7b4d"],mount:["#a8d8ff","#2d7dd2"],desert:["#ffd23e","#f7630c"]}[kind]||["#a8d8ff","#2d7dd2"];
+ var extra="";
+ if(kind==="city"){for(var i=0;i<9;i++){var h=70+((i*53)%110);extra+='<rect x="'+(i*46)+'" y="'+(250-h)+'" width="36" height="'+h+'" fill="#14142e"/><rect x="'+(i*46+8)+'" y="'+(262-h)+'" width="6" height="8" fill="#ffd23e"/><rect x="'+(i*46+20)+'" y="'+(282-h)+'" width="6" height="8" fill="#ffe9a8"/>'}}
+ else if(kind==="forest"){for(var j=0;j<8;j++){extra+='<path d="M'+(20+j*52)+' 250 L'+(45+j*52)+' 120 L'+(70+j*52)+' 250Z" fill="#0a4d2e"/>'}}
+ else if(kind==="sea"){extra='<path d="M0 190 Q60 170 120 190 T240 190 T400 190 V250 H0Z" fill="rgba(255,255,255,.35)"/><path d="M0 215 Q60 198 120 215 T240 215 T400 215 V250 H0Z" fill="rgba(255,255,255,.5)"/>'}
+ else{extra='<path d="M0 250 L110 110 L190 200 L270 90 L400 250Z" fill="rgba(20,30,60,.55)"/><path d="M270 90 L300 125 L282 132 L262 118Z" fill="#fff"/>'}
+ return '<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g'+kind+Math.random().toString(36).slice(2,7)+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient></defs><rect width="400" height="250" fill="'+sky[1]+'"/><rect width="400" height="250" fill="'+sky[0]+'" opacity=".45"/><circle cx="320" cy="58" r="30" fill="#fff3b0" opacity=".95"/>'+extra+"</svg>";
+}
+var PHOTOS=[["غروب کوهستان","sunset"],["ساحل دریا","sea"],["شهر در شب","city"],["جنگل سبز","forest"],["قله برفی","mount"],["کویر طلایی","desert"]];
+RENDER.photos=function(body,win,arg){
+ function grid(){
+  body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>عکس‌ها</h2><p class="muted">تصویرهای نمونه داخل شبیه‌ساز؛ برای دیدن بزرگ‌تر کلیک کنید.</p><div class="photogrid">'+
+  PHOTOS.map(function(p,i){return '<button class="photo" data-i="'+i+'">'+sceneSVG(p[1])+"<span>"+p[0]+"</span></button>"}).join("")+"</div></div></div>";
+  $$(".photo",body).forEach(function(b){b.addEventListener("click",function(){view(+b.dataset.i)})});
+ }
+ function view(i){
+  var p=PHOTOS[i];
+  body.innerHTML='<div class="photoview"><div class="toolbar" style="background:#1a1a1a;border:0"><button data-a="back" style="color:#fff">→ همه عکس‌ها</button><span style="flex:1;text-align:center">'+p[0]+'</span><button data-a="prev" style="color:#fff">قبلی</button><button data-a="next" style="color:#fff">بعدی</button></div><div class="stage">'+sceneSVG(p[1])+"</div></div>";
+  $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){
+   if(b.dataset.a==="back")grid();
+   else view((i+(b.dataset.a==="next"?1:-1)+PHOTOS.length)%PHOTOS.length);
+  })});
+ }
+ win.onArg=function(a){var i=PHOTOS.findIndex(function(p){return p[0]===a});if(i>-1)view(i)};
+ if(arg){var i0=PHOTOS.findIndex(function(p){return p[0]===arg});if(i0>-1){view(i0);return}}
+ grid();
+};
+var TRACKS=[
+ {name:"آهنگ صبحگاهی",artist:"ملودی شبیه‌ساز",dur:32,notes:[523,587,659,784,659,587,523,440],color:"#d83b01"},
+ {name:"ملودی باران",artist:"ملودی شبیه‌ساز",dur:28,notes:[440,523,494,440,392,440,523,587],color:"#2d7dd2"},
+ {name:"سفر جاده‌ای",artist:"ملودی شبیه‌ساز",dur:36,notes:[392,440,523,587,784,587,523,440],color:"#107c10"}
+];
+RENDER.music=function(body,win,arg){
+ var cur=0,playing=false,pos=0,actx=null,noteTimer=null;
+ body.innerHTML='<div class="app"><div class="player" style="overflow:auto"><div class="album"></div><div style="text-align:center"><h2 class="tname" style="margin:0"></h2><p class="muted tartist"></p></div><input class="seek" type="range" min="0" max="100" value="0" aria-label="پیشرفت آهنگ"><div style="display:flex;justify-content:space-between;direction:ltr" class="muted small"><span class="tpos">0:00</span><span class="tdur">0:00</span></div><div class="pcontrols"><button data-a="prev" aria-label="قبلی">⏮</button><button class="main" data-a="play" aria-label="پخش یا توقف">▶</button><button data-a="next" aria-label="بعدی">⏭</button></div><div class="tracklist"></div></div></div>';
+ var album=$(".album",body),seek=$(".seek",body);
+ function fmt(s){return Math.floor(s/60)+":"+pad2(Math.floor(s%60))}
+ function draw(){
+  var t=TRACKS[cur];
+  album.style.background="linear-gradient(145deg,"+t.color+",#1d1d4d)";album.innerHTML=icon("music");
+  $(".tname",body).textContent=t.name;$(".tartist",body).textContent=t.artist;
+  $(".tdur",body).textContent=fmt(t.dur);$(".tpos",body).textContent=fmt(pos);
+  seek.value=t.dur?pos/t.dur*100:0;
+  $('[data-a="play"]',body).textContent=playing?"⏸":"▶";
+  $(".tracklist",body).innerHTML=TRACKS.map(function(tr,i){return '<button class="track'+(i===cur?" on":"")+'" data-i="'+i+'">'+icon("music")+"<span>"+tr.name+"</span><small>"+fmt(tr.dur)+"</small></button>"}).join("");
+  $$(".track",body).forEach(function(b){b.addEventListener("click",function(){cur=+b.dataset.i;pos=0;draw();if(playing)startNotes()})});
+ }
+ function beep(freq){
+  try{
+   if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+   if(actx.state==="suspended")actx.resume();
+   var o=actx.createOscillator(),g=actx.createGain();
+   o.type="sine";o.frequency.value=freq;
+   g.gain.setValueAtTime(window.__vol==null?.14:window.__vol*.28,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.42);
+   o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.45);
+  }catch(e){}
+ }
+ function startNotes(){
+  stopNotes();var i=0;
+  beep(TRACKS[cur].notes[0]);
+  noteTimer=setInterval(function(){i=(i+1)%TRACKS[cur].notes.length;beep(TRACKS[cur].notes[i])},460);
+ }
+ function stopNotes(){if(noteTimer)clearInterval(noteTimer);noteTimer=null}
+ var tick=setInterval(function(){
+  if(!playing)return;pos+=.25;
+  if(pos>=TRACKS[cur].dur){cur=(cur+1)%TRACKS.length;pos=0;startNotes()}
+  draw();
+ },250);
+ win.timers.push(tick);win.cleanup=stopNotes;
+ seek.addEventListener("input",function(){pos=seek.value/100*TRACKS[cur].dur;draw()});
+ $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){
+  var a=b.dataset.a;
+  if(a==="play"){playing=!playing;if(playing)startNotes();else stopNotes()}
+  else{cur=(cur+(a==="next"?1:-1)+TRACKS.length)%TRACKS.length;pos=0;if(playing)startNotes()}
+  draw();
+ })});
+ win.onArg=function(a){var i=TRACKS.findIndex(function(t){return a.indexOf(t.name)>-1});if(i>-1){cur=i;pos=0;draw()}};
+ if(arg)win.onArg(arg);
+ draw();
+};
+RENDER.video=function(body,win,arg){
+ var playing=false,pos=0,dur=45,raf=null;
+ body.innerHTML='<div class="app" style="background:#000;color:#fff"><canvas class="vid"></canvas><div style="padding:14px 18px"><h2 style="font-size:24px;margin:0" class="vname">موج‌های دریا</h2><p class="small" style="opacity:.75">ویدیوی نمونه ساخته‌شده با نقاشی متحرک داخل مرورگر</p><input class="seek" type="range" min="0" max="100" value="0" aria-label="پیشرفت ویدیو"><div class="pcontrols"><button data-a="play" class="main" aria-label="پخش یا توقف">▶</button></div></div></div>';
+ var cv=$("canvas",body),ctx=cv.getContext("2d"),seek=$(".seek",body);
+ function frame(t){
+  var w=cv.width=cv.clientWidth*2,h=cv.height=Math.max(220,cv.clientHeight)*2;
+  var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0b3d91");g.addColorStop(1,"#00b7c3");
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(w*.8,h*.24,42,0,7);ctx.fill();
+  for(var k=0;k<4;k++){
+   ctx.beginPath();ctx.fillStyle="rgba(255,255,255,"+(.14+k*.12)+")";
+   for(var x=0;x<=w;x+=14){var y=h*(.55+k*.11)+Math.sin(x/90+t/650+k)*22;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+   ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+  }
+  if(playing)raf=requestAnimationFrame(frame);
+ }
+ frame(0);
+ var tick=setInterval(function(){if(!playing)return;pos+=.25;if(pos>=dur){pos=0;playing=false;$('[data-a="play"]',body).textContent="▶"}seek.value=pos/dur*100},250);
+ win.timers.push(tick);win.cleanup=function(){playing=false;if(raf)cancelAnimationFrame(raf)};
+ seek.addEventListener("input",function(){pos=seek.value/100*dur});
+ $('[data-a="play"]',body).addEventListener("click",function(){
+  playing=!playing;this.textContent=playing?"⏸":"▶";
+  if(playing)raf=requestAnimationFrame(frame);else if(raf)cancelAnimationFrame(raf);
+ });
+ win.onArg=function(a){$(".vname",body).textContent=a.replace(/\.mp4$/,"")};
+ if(arg)win.onArg(arg);
+};
+var WEATHER={"تهران":{t:24,c:"آفتابی",col:"#2d7dd2",days:[["امروز",24,"آفتابی"],["فردا",26,"آفتابی"],["پس‌فردا",23,"نیمه‌ابری"],["شنبه",21,"ابری"],["یکشنبه",22,"آفتابی"]]},
+"مشهد":{t:19,c:"نیمه‌ابری",col:"#5c2e91",days:[["امروز",19,"نیمه‌ابری"],["فردا",20,"آفتابی"],["پس‌فردا",18,"ابری"],["شنبه",17,"بارانی"],["یکشنبه",19,"نیمه‌ابری"]]},
+"اصفهان":{t:22,c:"آفتابی",col:"#d83b01",days:[["امروز",22,"آفتابی"],["فردا",24,"آفتابی"],["پس‌فردا",23,"آفتابی"],["شنبه",21,"نیمه‌ابری"],["یکشنبه",22,"آفتابی"]]},
+"شیراز":{t:26,c:"آفتابی",col:"#107c10",days:[["امروز",26,"آفتابی"],["فردا",27,"آفتابی"],["پس‌فردا",25,"نیمه‌ابری"],["شنبه",24,"آفتابی"],["یکشنبه",26,"آفتابی"]]},
+"تبریز":{t:14,c:"ابری",col:"#333f50",days:[["امروز",14,"ابری"],["فردا",15,"نیمه‌ابری"],["پس‌فردا",13,"بارانی"],["شنبه",12,"ابری"],["یکشنبه",14,"نیمه‌ابری"]]}};
+RENDER.weather=function(body,win){
+ body.innerHTML='<div class="app"><div class="toolbar"><label>شهر:</label><select class="field city" style="min-height:40px;padding:6px 10px">'+Object.keys(WEATHER).map(function(c){return "<option>"+c+"</option>"}).join("")+'</select><span class="muted small">داده‌ها نمایشی‌اند، نه پیش‌بینی واقعی</span></div><div style="overflow:auto"><div class="weatherhero"></div><div class="forecast"></div></div></div>';
+ function draw(){
+  var city=$(".city",body).value,w=WEATHER[city];
+  $(".weatherhero",body).style.background="linear-gradient(135deg,"+w.col+",#123a7a)";
+  $(".weatherhero",body).innerHTML='<div><h2 style="margin:0">'+city+'</h2><p style="margin:4px 0">'+w.c+'</p></div><div class="temp">'+faNum(w.t)+'°</div><div style="width:90px;height:90px">'+icon("cloud")+"</div>";
+  $(".forecast",body).innerHTML=w.days.map(function(d){return '<div class="fday"><b>'+d[0]+'</b><div style="width:44px;height:44px;margin:8px auto;color:#2d7dd2">'+icon("cloud")+'</div><div class="ft">'+faNum(d[1])+'°</div><p class="muted small">'+d[2]+"</p></div>"}).join("");
+ }
+ $(".city",body).addEventListener("change",draw);draw();
+};
+RENDER.calendar=function(body,win){
+ var now=new Date(),view=new Date(now.getFullYear(),now.getMonth(),1);
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><div class="calhead"><button class="btn ghost" data-a="prev">ماه قبل</button><h2 class="ctitle" style="margin:0"></h2><button class="btn ghost" data-a="next">ماه بعد</button></div><div class="calgrid"></div><p class="muted" style="margin-top:14px">امروز: <span class="todaytxt"></span></p></div></div>';
+ $(".todaytxt",body).textContent=dateFa(now);
+ function draw(){
+  $(".ctitle",body).textContent=FA_MON[view.getMonth()]+" "+faNum(view.getFullYear());
+  var first=new Date(view.getFullYear(),view.getMonth(),1);
+  var startDow=(first.getDay()+1)%7; /* شنبه اول */
+  var daysIn=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  var prevDays=new Date(view.getFullYear(),view.getMonth(),0).getDate();
+  var html=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"].map(function(d){return '<div class="dow">'+d+"</div>"}).join("");
+  for(var i=0;i<42;i++){
+   var dnum=i-startDow+1,dim=false;
+   if(dnum<1){dnum=prevDays+dnum;dim=true}
+   if(dnum>daysIn){dnum-=daysIn;dim=true}
+   var today=!dim&&view.getFullYear()===now.getFullYear()&&view.getMonth()===now.getMonth()&&dnum===now.getDate();
+   html+='<div class="day'+(dim?" dim":"")+(today?" today":"")+'">'+faNum(dnum)+"</div>";
+  }
+  $(".calgrid",body).innerHTML=html;
+ }
+ $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){view.setMonth(view.getMonth()+(b.dataset.a==="next"?1:-1));draw()})});
+ draw();
+};
+RENDER.clock=function(body,win){
+ body.innerHTML='<div class="app"><div class="tabs"><button data-tab="0" class="on">ساعت جهانی</button><button data-tab="1">کرونومتر</button><button data-tab="2">تایمر</button></div><div class="mainpane pane"></div></div>';
+ var pane=$(".pane",body),tab=0,swRun=false,swStart=0,swElapsed=0,tmLeft=0,tmRun=false;
+ function draw(){
+  $$("[data-tab]",body).forEach(function(b){b.classList.toggle("on",+b.dataset.tab===tab)});
+  if(tab===0){
+   pane.innerHTML='<div class="clockwrap"><div class="analog"><div class="hand h"></div><div class="hand m"></div><div class="hand s"></div></div><div><div class="digital">--:--:--</div><p class="muted" style="text-align:center" class="ddate"></p></div></div>';
+  }else if(tab===1){
+   pane.innerHTML='<div style="text-align:center;padding:30px"><div class="digital sw">00:00.0</div><p><button class="btn" data-a="swtoggle">شروع</button> <button class="btn ghost" data-a="swreset">صفر کردن</button></p></div>';
+   $('[data-a="swtoggle"]',pane).addEventListener("click",function(){swRun=!swRun;if(swRun)swStart=Date.now()-swElapsed;this.textContent=swRun?"توقف":"شروع"});
+   $('[data-a="swreset"]',pane).addEventListener("click",function(){swRun=false;swElapsed=0;draw()});
+  }else{
+   pane.innerHTML='<div style="text-align:center;padding:30px"><div class="digital tm">00:00</div><p><input class="field tmin" type="number" min="1" max="180" value="5" style="width:110px;text-align:center"> دقیقه</p><p><button class="btn" data-a="tmstart">شروع تایمر</button> <button class="btn ghost" data-a="tmstop">توقف</button></p></div>';
+   $('[data-a="tmstart"]',pane).addEventListener("click",function(){tmLeft=Math.max(1,+$(' .tmin',pane).value||5)*60;tmRun=true});
+   $('[data-a="tmstop"]',pane).addEventListener("click",function(){tmRun=false});
+  }
+ }
+ $$("[data-tab]",body).forEach(function(b){b.addEventListener("click",function(){tab=+b.dataset.tab;draw()})});
+ var t=setInterval(function(){
+  var d=new Date();
+  if(tab===0){
+   var dig=$(".digital",pane);if(!dig)return;
+   dig.textContent=pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());
+   var dd=$(".ddate",pane);if(dd)dd.textContent=dateFa(d);
+   var h=$(".hand.h",pane),m=$(".hand.m",pane),s=$(".hand.s",pane);
+   if(h){h.style.transform="rotate("+((d.getHours()%12)*30+d.getMinutes()*.5)+"deg)";m.style.transform="rotate("+(d.getMinutes()*6+d.getSeconds()*.1)+"deg)";s.style.transform="rotate("+(d.getSeconds()*6)+"deg)"}
+  }else if(tab===1){
+   if(swRun)swElapsed=Date.now()-swStart;
+   var el=$(".sw",pane);if(el){var cs=Math.floor(swElapsed/100);el.textContent=pad2(Math.floor(cs/600))+":"+pad2(Math.floor(cs/10)%60)+"."+(cs%10)}
+  }else{
+   if(tmRun&&tmLeft>0){tmLeft-=.2;if(tmLeft<=0){tmLeft=0;tmRun=false;toast("تایمر","وقت تمام شد!")}}
+   var te=$(".tm",pane);if(te)te.textContent=pad2(Math.floor(tmLeft/60))+":"+pad2(Math.floor(tmLeft%60));
+  }
+ },200);
+ win.timers.push(t);
+ draw();
+};
+RENDER.news=function(body,win){
+ var arts=[["ویندوز 8.1؛ یادآوری یک دوران","ویندوز 8.1 در سال ۲۰۱۳ عرضه شد و دکمه شروع را به ویندوز 8 برگرداند. پشتیبانی رسمی آن در ۱۰ ژانویه ۲۰۲۳ پایان یافت.","#c50f1f"],
+ ["کاشی‌های زنده چه بودند؟","صفحه شروع ویندوز 8.1 با کاشی‌های رنگی و زنده، اطلاعات برنامه‌ها را بدون باز کردنشان نشان می‌داد.","#0078d7"],
+ ["این شبیه‌ساز چه می‌کند؟","ظاهر و کارکردهای اصلی ویندوز 8.1 را داخل مرورگر بازسازی می‌کند؛ بدون فایل نصب و بدون سیستم‌عامل واقعی.","#107c10"]];
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>خبرها</h2><p class="muted">مطالب نمونه داخل شبیه‌ساز</p><div class="cards">'+
+ arts.map(function(a){return '<article class="card"><div style="height:90px;background:'+a[2]+';margin:-18px -18px 14px"></div><h3>'+a[0]+'</h3><p class="muted" style="line-height:1.9">'+a[1]+"</p></article>"}).join("")+"</div></div></div>";
+};
+RENDER.maps=function(body,win){
+ body.innerHTML='<div class="app"><div class="toolbar"><input class="field q" placeholder="نام شهر…" style="flex:1;min-height:40px;padding:7px 10px"><button data-a="go">جستجو</button></div><div style="flex:1;position:relative;background:linear-gradient(160deg,#dff3e4,#bfe3f2);min-height:280px"><svg viewBox="0 0 600 400" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 300 Q180 240 300 290 T600 260 V400 H0Z" fill="#a8d8b9"/><path d="M0 90 Q220 140 600 70" stroke="#fff" stroke-width="16" fill="none"/><path d="M120 0 Q180 200 90 400" stroke="#fff" stroke-width="12" fill="none"/><path d="M380 0 Q340 180 470 400" stroke="#fff" stroke-width="12" fill="none"/><path d="M0 210 H600" stroke="#ffd23e" stroke-width="7"/></svg><div class="pin" style="position:absolute;top:38%;inset-inline-start:48%;text-align:center;color:#c50f1f"><div style="font-size:42px;line-height:1">●</div><b class="pinname" style="background:#fff;padding:3px 10px;color:#111">تهران</b></div></div><p class="muted small" style="padding:10px 16px;margin:0">نقشه نمایشی است و مکان واقعی را نشان نمی‌دهد.</p></div>';
+ function go(){var q=$(".q",body).value.trim();if(q){$(".pinname",body).textContent=q;toast("نقشه‌ها","«"+q+"» روی نقشه نمایشی نشان داده شد.")}}
+ $('[data-a="go"]',body).addEventListener("click",go);
+ $(".q",body).addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+};
+RENDER.people=function(body,win){
+ var ppl=[["امیر","amir@simulator.local","ا","#f7630c"],["سارا محمدی","sara@example.com","س","#5c2e91"],["رضا کریمی","reza@example.com","ر","#107c10"],["مریم احمدی","maryam@example.com","م","#b4009e"]];
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>مخاطب‌ها</h2><div class="cards">'+
+ ppl.map(function(p){return '<div class="card" style="display:flex;gap:14px;align-items:center"><div style="width:58px;height:58px;background:'+p[3]+';color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;flex:none">'+p[2]+'</div><div><h3 style="margin:0">'+p[0]+'</h3><p class="muted small" style="margin:3px 0;direction:ltr;text-align:right">'+p[1]+"</p></div></div>"}).join("")+"</div><p class='muted small'>مخاطب‌های نمونه داخل شبیه‌ساز.</p></div></div>";
+};
+RENDER.skydrive=function(body,win){
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>وان‌درایو</h2><p class="muted">فضای ابری نمایشی — فایلی روی اینترنت ذخیره نمی‌شود.</p><div class="card" style="max-width:520px"><h3>فضای استفاده‌شده</h3><div class="meter" style="height:14px"><i style="width:34%"></i></div><p class="muted">۵٫۱ از ۱۵ گیگابایت (نمایشی)</p></div><div class="filegrid" style="margin-top:16px">'+
+ ["اسناد","عکس‌ها","موسیقی"].map(function(f){return '<button class="fileitem" data-f="'+f+'"><span class="fic">'+icon("folder")+"</span><span>"+f+"</span></button>"}).join("")+"</div></div></div>";
+ $$("[data-f]",body).forEach(function(b){b.addEventListener("click",function(){openApp("explorer",b.dataset.f)})});
+};
+</script>
+<script>
+RENDER.calc=function(body,win){
+ var cur="0",prev=null,op=null,fresh=true;
+ var keys=["C","⌫","٪","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
+ body.innerHTML='<div class="calc"><div class="disp"><div class="expr"></div><div class="val">0</div></div><div class="keys">'+
+ keys.map(function(k){var cls=k==="="?"eq":(["C","⌫","٪","÷","×","−","+","±"].indexOf(k)>-1?"op":"");return '<button data-k="'+k+'" class="'+cls+'">'+k+"</button>"}).join("")+"</div></div>";
+ var val=$(".val",body),expr=$(".expr",body);
+ function show(){val.textContent=cur;expr.textContent=prev!==null&&op?prev+" "+op:""}
+ function calc(a,b,o){a=parseFloat(a);b=parseFloat(b);if(o==="+")return a+b;if(o==="−")return a-b;if(o==="×")return a*b;if(o==="÷")return b===0?NaN:a/b;return b}
+ function fmt(n){if(!isFinite(n)||isNaN(n))return "خطا";return String(Math.round(n*1e10)/1e10)}
+ function press(k){
+  if(/[0-9]/.test(k)){cur=fresh||cur==="0"||cur==="خطا"?k:cur+k;fresh=false}
+  else if(k==="."){if(fresh){cur="0.";fresh=false}else if(cur.indexOf(".")<0)cur+="."}
+  else if(k==="C"){cur="0";prev=null;op=null;fresh=true}
+  else if(k==="⌫"){cur=cur.length>1?cur.slice(0,-1):"0"}
+  else if(k==="±"){cur=fmt(-parseFloat(cur)||0)}
+  else if(k==="٪"){cur=fmt((parseFloat(cur)||0)/100)}
+  else if(k==="="){if(prev!==null&&op){cur=fmt(calc(prev,cur,op));prev=null;op=null;fresh=true}}
+  else{if(prev!==null&&op&&!fresh)cur=fmt(calc(prev,cur,op));prev=cur;op=k;fresh=true}
+  show();
+ }
+ $$("[data-k]",body).forEach(function(b){b.addEventListener("click",function(){press(b.dataset.k)})});
+ body.tabIndex=0;
+ body.addEventListener("keydown",function(e){
+  var map={"*":"×","/":"÷","-":"−","+":"+","Enter":"=","=":"=","Escape":"C","Backspace":"⌫",".":".","%":"٪"};
+  if(/[0-9]/.test(e.key))press(e.key);
+  else if(map[e.key]){e.preventDefault();press(map[e.key])}
+ });
+ show();
+};
+var NOTES={"یادداشت من.txt":"سلام!\n\nاین یادداشت نمونه داخل شبیه‌ساز ویندوز 8.1 است.\nهرچه بنویسید همین‌جا می‌ماند و با دکمه «دانلود فایل متنی» می‌توانید آن را ذخیره کنید.","برنامه روزانه.txt":"برنامه امروز:\n۱. بررسی ایمیل‌ها\n۲. تمرین نقاشی در Paint\n۳. یک دست بازی مار (از فروشگاه نصبش کنید)"};
+RENDER.notepad=function(body,win,arg){
+ var name=arg&&NOTES[arg]?arg:"بدون عنوان.txt";
+ body.innerHTML='<div class="app"><div class="toolbar"><button data-a="new">جدید</button><button data-a="save">ذخیره در صفحه</button><button data-a="dl">دانلود فایل متنی</button><span class="muted small fname"></span><span class="muted small count" style="margin-inline-start:auto"></span></div><textarea class="notepad" placeholder="اینجا بنویسید…"></textarea></div>';
+ var ta=$(".notepad",body);
+ function setName(n){name=n;$(".fname",body).textContent=n}
+ function count(){var t=ta.value;$(".count",body).textContent=faNum(t.length)+" نویسه · "+faNum(t.trim()?t.trim().split(/\s+/).length:0)+" واژه"}
+ ta.value=NOTES[name]||"";setName(name);count();
+ ta.addEventListener("input",count);
+ win.onArg=function(a){if(NOTES[a]){ta.value=NOTES[a];setName(a);count()}};
+ $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.a==="new"){ta.value="";setName("بدون عنوان.txt");count();ta.focus()}
+  else if(b.dataset.a==="save"){NOTES[name]=ta.value;toast("دفترچه یادداشت","«"+name+"» در همین صفحه ذخیره شد.")}
+  else{download(name.replace(/\.txt$/,"")+".txt",new Blob(["\ufeff"+ta.value],{type:"text/plain;charset=utf-8"}));toast("دفترچه یادداشت","فایل متنی دانلود شد.")}
+ })});
+};
+RENDER.paint=function(body,win){
+ var colors=["#111111","#e81123","#f7630c","#ffb900","#107c10","#0078d7","#5c2e91","#b4009e","#ffffff"];
+ body.innerHTML='<div class="app"><div class="paintbar">'+colors.map(function(c,i){return '<button class="pcolor'+(i===0?" on":"")+'" data-c="'+c+'" style="background:'+c+'" aria-label="رنگ"></button>'}).join("")+
+ '<label class="small">ضخامت <input type="range" class="brush" min="2" max="40" value="6" style="vertical-align:middle"></label><button class="tbtn" data-a="clear">پاک کردن</button><button class="tbtn" data-a="dl">دانلود نقاشی</button></div><canvas class="paint"></canvas></div>';
+ var cv=$("canvas",body),ctx=cv.getContext("2d"),color=colors[0],drawing=false,last=null;
+ function sizeCanvas(keep){
+  var img=keep&&cv.width?cv.toDataURL():null;
+  cv.width=Math.max(300,cv.clientWidth);cv.height=Math.max(260,cv.clientHeight);
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.lineCap="round";ctx.lineJoin="round";
+  if(img){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0)};im.src=img}
+ }
+ requestAnimationFrame(function(){sizeCanvas(false)});
+ win.onResize=function(){sizeCanvas(true)};
+ function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+ cv.addEventListener("pointerdown",function(e){drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);
+  ctx.strokeStyle=color;ctx.lineWidth=+$(".brush",body).value;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke()});
+ cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);
+  ctx.strokeStyle=color;ctx.lineWidth=+$(".brush",body).value;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+ ["pointerup","pointercancel"].forEach(function(ev){cv.addEventListener(ev,function(){drawing=false})});
+ $$(".pcolor",body).forEach(function(b){b.addEventListener("click",function(){color=b.dataset.c;$$(".pcolor",body).forEach(function(x){x.classList.toggle("on",x===b)})})});
+ $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){
+  if(b.dataset.a==="clear"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
+  else cv.toBlob(function(blob){download("نقاشی.png",blob);toast("نقاشی","نقاشی شما دانلود شد.")});
+ })});
+};
+RENDER.cmd=function(body,win){
+ body.innerHTML='<div class="app"><div class="cmd"></div></div>';
+ var term=$(".cmd",body);
+ function print(t){var d=document.createElement("div");d.textContent=t;term.appendChild(d);term.scrollTop=term.scrollHeight}
+ function cmdPrompt(){
+  var line=document.createElement("div");
+  line.innerHTML='<span>C:\\Users\\Amir&gt; </span>';
+  var inp=document.createElement("input");inp.setAttribute("aria-label","دستور");
+  line.appendChild(inp);term.appendChild(line);inp.focus();term.scrollTop=term.scrollHeight;
+  inp.addEventListener("keydown",function(e){
+   if(e.key!=="Enter")return;
+   var cmd=inp.value.trim();inp.disabled=true;run(cmd);cmdPrompt();
+  });
+ }
+ function run(raw){
+  var parts=raw.split(/\s+/),c=(parts[0]||"").toLowerCase(),rest=raw.slice(parts[0].length).trim();
+  var d=new Date();
+  if(!c)return;
+  else if(c==="help")print("دستورها: help, ver, dir, echo <متن>, date, time, whoami, cls, start <برنامه>, exit");
+  else if(c==="ver")print("Windows 8.1 Simulator [Version 6.3-SIM] — شبیه‌ساز نمایشی، نه ویندوز واقعی");
+  else if(c==="dir")print(" اسناد\\   عکس‌ها\\   موسیقی\\   دانلودها\\   ویدیوها\\\n یادداشت من.txt   برنامه روزانه.txt");
+  else if(c==="echo")print(rest||"");
+  else if(c==="date")print(dateFa(d));
+  else if(c==="time")print(timeStr(d)+":"+pad2(d.getSeconds()));
+  else if(c==="whoami")print("simulator\\amir");
+  else if(c==="cls")term.innerHTML="";
+  else if(c==="start"){var id=rest.toLowerCase();if(appById[id]){openApp(id);print("برنامه باز شد: "+id)}else print("برنامه‌ای با این نام نیست. نمونه: start calc")}
+  else if(c==="exit")winAction("cmd","close");
+  else print("'"+c+"' به‌عنوان دستور شناخته نشد. help را بزنید.");
+ }
+ print("Microsoft Windows [Version 6.3-SIM]");
+ print("شبیه‌ساز خط فرمان — برای دیدن دستورها help را بنویسید.");
+ print("");
+ cmdPrompt();
+ term.addEventListener("click",function(){var inp=$("input:not(:disabled)",term);if(inp)inp.focus()});
+};
+RENDER.taskmgr=function(body,win){
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>مدیر وظایف</h2><p class="muted">برنامه‌های باز شبیه‌ساز؛ «پایان کار» پنجره را می‌بندد. درصدها نمایشی‌اند.</p><div class="tblwrap"></div></div></div>';
+ function draw(){
+  var ids=Object.keys(wins);
+  var rows=ids.map(function(id){
+   var cpu=Math.round(2+Math.random()*22),mem=Math.round(30+Math.random()*160);
+   return "<tr><td><b>"+wins[id].app.title+"</b></td><td>"+faNum(cpu)+"٪<div class='meter'><i style='width:"+cpu*3+"%'></i></div></td><td>"+faNum(mem)+" مگابایت</td><td>"+(id==="taskmgr"?"—":'<button class="btn ghost" data-end="'+id+'" style="padding:7px 14px;min-height:38px">پایان کار</button>')+"</td></tr>";
+  }).join("");
+  $(".tblwrap",body).innerHTML='<table class="tbl"><tr><th>برنامه</th><th>پردازنده</th><th>حافظه</th><th></th></tr>'+rows+'<tr><td>سیستم شبیه‌ساز</td><td>'+faNum(Math.round(4+Math.random()*8))+'٪</td><td>'+faNum(420)+' مگابایت</td><td></td></tr></table>';
+  $$("[data-end]",body).forEach(function(b){b.addEventListener("click",function(){winAction(b.dataset.end,"close");draw()})});
+ }
+ draw();
+ var t=setInterval(draw,2600);win.timers.push(t);
+};
+RENDER.snake=function(body,win){
+ body.innerHTML='<div class="snakewrap"><h2 style="margin:4px 0">بازی مار</h2><p class="small" style="margin:0;opacity:.8">امتیاز: <b class="score">۰</b> · با کلیدهای جهت‌دار یا دکمه‌ها بازی کنید</p><canvas class="snake" width="360" height="360"></canvas><p><button class="btn" data-a="start">شروع بازی</button></p><div class="dpad"><span></span><button data-d="up" aria-label="بالا">▲</button><span></span><button data-d="left" aria-label="چپ">◀</button><button data-d="down" aria-label="پایین">▼</button><button data-d="right" aria-label="راست">▶</button></div></div>';
+ var cv=$("canvas",body),ctx=cv.getContext("2d"),N=18,S=20;
+ var snake,dir,nextDir,food,score=0,timer=null;
+ function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(function(s){return s.x===food.x&&s.y===food.y}))}
+ function reset(){snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};nextDir=dir;score=0;$(".score",body).textContent="۰";placeFood();draw()}
+ function draw(){
+  ctx.fillStyle="#171c2a";ctx.fillRect(0,0,360,360);
+  ctx.fillStyle="#e81123";ctx.fillRect(food.x*S+3,food.y*S+3,S-6,S-6);
+  snake.forEach(function(s,i){ctx.fillStyle=i===0?"#7ee787":"#107c10";ctx.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)});
+ }
+ function step(){
+  dir=nextDir;
+  var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(function(s){return s.x===head.x&&s.y===head.y})){
+   clearInterval(timer);timer=null;toast("بازی مار","بازی تمام شد! امتیاز: "+faNum(score));$('[data-a="start"]',body).textContent="دوباره بازی کن";return;
+  }
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){score+=10;$(".score",body).textContent=faNum(score);placeFood()}
+  else snake.pop();
+  draw();
+ }
+ function setDir(d){
+  var map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},nd=map[d];
+  if(nd&&!(nd.x===-dir.x&&nd.y===-dir.y))nextDir=nd;
+ }
+ $('[data-a="start"]',body).addEventListener("click",function(){
+  reset();if(timer)clearInterval(timer);timer=setInterval(step,150);this.textContent="شروع دوباره";body.focus();
+ });
+ $$("[data-d]",body).forEach(function(b){b.addEventListener("click",function(){setDir(b.dataset.d)})});
+ body.tabIndex=0;
+ body.addEventListener("keydown",function(e){
+  var map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+  if(map[e.key]){e.preventDefault();setDir(map[e.key])}
+ });
+ win.cleanup=function(){if(timer)clearInterval(timer)};
+ reset();
+};
+</script>
+<script>
+/* ---------- charms ---------- */
+var CHARMS=[["search","جستجو"],["share","اشتراک‌گذاری"],["start","شروع"],["devices","دستگاه‌ها"],["settings","تنظیمات"]];
+$("#charms").innerHTML=CHARMS.map(function(c){
+ var ic=c[0]==="start"?'':'';
+ return '<button class="charm" data-charm="'+c[0]+'">'+(c[0]==="start"?'<span class="winlogo" style="width:30px;height:30px;gap:2px"><i></i><i></i><i></i><i></i></span>':icon(c[0]==="settings"?"gear":c[0]))+"<span>"+c[1]+"</span></button>";
+}).join("");
+function showCharms(){$("#charms").classList.add("on");$("#charmclock").classList.add("on");tickClock()}
+function hideCharms(){$("#charms").classList.remove("on");$("#charmclock").classList.remove("on")}
+$("#charmbtn").innerHTML=icon("search");
+$("#charmbtn").addEventListener("click",function(){ $("#charms").classList.contains("on")?hideCharms():showCharms() });
+document.addEventListener("pointermove",function(e){
+ if(!document.body.classList.contains("shell"))return;
+ if(e.clientX<6)showCharms();
+});
+$$("#charms .charm").forEach(function(b){b.addEventListener("click",function(){
+ var c=b.dataset.charm;hideCharms();
+ if(c==="search")openSearch();
+ else if(c==="start")$("#start").classList.contains("on")?goDesktop():goStart();
+ else if(c==="settings")openApp("settings");
+ else if(c==="share")toast("اشتراک‌گذاری","در شبیه‌ساز چیزی برای اشتراک‌گذاری انتخاب نشده است.");
+ else if(c==="devices")toast("دستگاه‌ها","دستگاه نمایشی: چاپگر و نمایشگر دوم پیدا نشدند.");
+})});
+/* ---------- search ---------- */
+$("#searchgo").innerHTML=icon("search");
+function openSearch(){$("#searchov").classList.add("on");drawSearch("");setTimeout(function(){$("#searchinput").focus()},60)}
+function closeSearch(){$("#searchov").classList.remove("on")}
+function drawSearch(q){
+ q=q.trim();
+ var res=[];
+ APPS.forEach(function(a){if(a.id!=="desktop"&&(!q||a.title.indexOf(q)>-1||a.en.toLowerCase().indexOf(q.toLowerCase())>-1))res.push({app:a.id,title:a.title,sub:"برنامه · "+a.en,ic:a.icon,color:a.color})});
+ if(installed.snake&&(!q||"بازی مار".indexOf(q)>-1))res.push({app:"snake",title:"بازی مار",sub:"برنامه · Snake",ic:"game",color:"#107c10"});
+ Object.keys(FS).forEach(function(folder){FS[folder].forEach(function(f){
+  if(f.t!=="folder"&&(!q||f.n.indexOf(q)>-1))res.push({app:f.t==="note"?"notepad":f.t==="image"?"photos":f.t==="music"?"music":f.t==="video"?"video":"explorer",arg:f.n,title:f.n,sub:"فایل در "+folder,ic:f.t==="note"?"note":f.t,color:"#2d7dd2"});
+ })});
+ $("#sresults").innerHTML=res.slice(0,24).map(function(r,i){return '<button class="sres" data-i="'+i+'"><span class="sic" style="background:'+r.color+'">'+icon(r.ic)+"</span><span>"+r.title+"<small>"+r.sub+"</small></span></button>"}).join("")||'<p>نتیجه‌ای پیدا نشد.</p>';
+ $$("#sresults .sres").forEach(function(b){b.addEventListener("click",function(){var r=res[+b.dataset.i];closeSearch();openApp(r.app,r.arg)})});
+}
+$("#searchinput").addEventListener("input",function(){drawSearch(this.value)});
+$("#searchinput").addEventListener("keydown",function(e){if(e.key==="Enter"){var f=$("#sresults .sres");if(f)f.click()}});
+$("#searchgo").addEventListener("click",function(){drawSearch($("#searchinput").value)});
+$$("[data-close]").forEach(function(b){b.addEventListener("click",function(){$("#"+b.dataset.close).classList.remove("on")})});
+/* ---------- menus / power ---------- */
+function showMenu(x,y,items){
+ var m=$("#ctxmenu");
+ m.innerHTML=items.map(function(it,i){return it==="-"?"<hr>":'<button data-i="'+i+'">'+it[0]+"</button>"}).join("");
+ m.classList.add("on");
+ m.style.left=Math.min(x,window.innerWidth-240)+"px";
+ m.style.top=Math.min(y,window.innerHeight-items.length*46-16)+"px";
+ $$("button",m).forEach(function(b){b.addEventListener("click",function(){hideMenu();items[+b.dataset.i][1]()})});
+}
+function hideMenu(){$("#ctxmenu").classList.remove("on")}
+document.addEventListener("pointerdown",function(e){
+ if(!e.target.closest("#ctxmenu"))hideMenu();
+ if(!e.target.closest("#charms")&&!e.target.closest("#charmbtn"))hideCharms();
+});
+var setupDone=false;
+function powerAction(act){
+ hideMenu();
+ if(act==="sleep"){show("poweroff");$("#poweroffmsg").textContent="رایانه در خواب است؛ برای بیدار شدن روی دکمه روشن کلیک کنید.";return}
+ if(act==="shutdown"){show("poweroff");$("#poweroffmsg").textContent="رایانه خاموش است";return}
+ if(act==="restart"){show("boot");setTimeout(function(){show("lock")},1800);return}
+ if(act==="lock")show("lock");
+}
+function powerMenu(x,y){
+ showMenu(x,y,[
+  ["خواب",function(){powerAction("sleep")}],
+  ["خاموش کردن",function(){powerAction("shutdown")}],
+  ["راه‌اندازی مجدد",function(){powerAction("restart")}],
+  "-",
+  ["قفل کردن",function(){powerAction("lock")}]
+ ]);
+}
+$("#poweron").innerHTML=icon("power");
+$("#poweron").addEventListener("click",function(){
+ show("boot");
+ setTimeout(function(){show(setupDone?"lock":"download")},1600);
+});
+$("#desktop").addEventListener("contextmenu",function(e){
+ if(e.target.closest(".win")||e.target.closest("#taskbar"))return;
+ e.preventDefault();
+ showMenu(e.clientX,e.clientY,[
+  ["تازه‌سازی",function(){buildDesktopIcons();toast("دسکتاپ","تازه‌سازی شد.")}],
+  ["پوشه جدید",function(){var n="پوشه جدید"+(extraDesktop.length?" ("+faNum(extraDesktop.length+1)+")":"");extraDesktop.push(n);buildDesktopIcons();toast("دسکتاپ","«"+n+"» ساخته شد.")}],
+  "-",
+  ["شخصی‌سازی",function(){openApp("settings")}],
+  ["تنظیمات نمایش",function(){openApp("settings")}]
+ ]);
+});
+$("#taskbar").addEventListener("contextmenu",function(e){
+ e.preventDefault();
+ showMenu(e.clientX,e.clientY-140,[
+  ["مدیر وظایف",function(){openApp("taskmgr")}],
+  ["نمایش دسکتاپ",function(){Object.keys(wins).forEach(function(id){wins[id].el.classList.add("min")});updateTaskbar()}],
+  ["جستجو",function(){openSearch()}]
+ ]);
+});
+/* ---------- shell wiring ---------- */
+$("#startbtn").addEventListener("click",goStart);
+$("#todesktop").addEventListener("click",goDesktop);
+$("#startsearch").innerHTML=icon("search");
+$("#startpower").innerHTML=icon("power");
+$("#startsearch").addEventListener("click",openSearch);
+$("#startpower").addEventListener("click",function(e){powerMenu(e.clientX-180,e.clientY+30)});
+$("#traywifi").innerHTML=icon("wifi");
+$("#trayvol").innerHTML=icon("volume");
+$("#traybat").innerHTML=icon("battery");
+$("#traywifi").addEventListener("click",function(){toast("شبکه","Wi-Fi خانه — متصل (نمایشی)")});
+$("#trayvol").addEventListener("click",function(){toast("صدا","بلندی صدا: ۶۰٪ (نمایشی)")});
+$("#traybat").addEventListener("click",function(){toast("باتری","باتری: ۸۷٪ — در حال شارژ (نمایشی)")});
+$("#showdesk").addEventListener("click",function(){Object.keys(wins).forEach(function(id){wins[id].el.classList.add("min")});updateTaskbar()});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){closeSearch();hideCharms();hideMenu()}
+ if(e.key==="Meta"&&document.body.classList.contains("shell")){e.preventDefault();$("#start").classList.contains("on")?goDesktop():goStart()}
+ if($("#lock").classList.contains("on")&&(e.key==="Enter"||e.key===" "))show("login");
+});
+/* ---------- setup / lock / login ---------- */
+var DEMO_KEY="DEMO8-SIMUL-ATOR8-1DEMO-KEY00";
+$("#fillkey").addEventListener("click",function(){$("#keyinput").value=DEMO_KEY;$("#keyerr").textContent=""});
+function finishSetup(){
+ setupDone=true;show("lock");toast("نصب نمایشی","نصب شبیه‌ساز تمام شد. برای ورود روی صفحه قفل کلیک کنید.");
+}
+$("#skipsetup").addEventListener("click",finishSetup);
+$("#nextsetup").addEventListener("click",function(){
+ var v=$("#keyinput").value.trim().toUpperCase();
+ if(v!==DEMO_KEY){$("#keyerr").textContent="این کلید دموی شبیه‌ساز نیست. روی «گذاشتن کلید دمو» بزنید؛ کلید واقعی مایکروسافت اینجا لازم نیست و کار هم نمی‌کند.";return}
+ $("#keyerr").textContent="";this.disabled=true;$("#skipsetup").disabled=true;$("#fillkey").disabled=true;
+ $("#installbox").hidden=false;
+ var msgs=["در حال آماده‌سازی فایل‌ها…","در حال نصب برنامه‌ها…","در حال ساخت صفحه شروع…","در حال آماده‌سازی دسکتاپ…"],p=0;
+ var t=setInterval(function(){
+  p+=Math.round(4+Math.random()*7);if(p>100)p=100;
+  $("#installbar").style.width=p+"%";$("#installpct").textContent=faNum(p);
+  $("#installmsg").textContent=msgs[Math.min(msgs.length-1,Math.floor(p/28))];
+  if(p>=100){clearInterval(t);setTimeout(finishSetup,450)}
+ },180);
+});
+$("#lock").addEventListener("click",function(){show("login");setTimeout(function(){$("#pass").focus()},80)});
+$("#loginform").addEventListener("submit",function(e){
+ e.preventDefault();
+ show("boot");
+ setTimeout(function(){goStart();toast("خوش آمدید، امیر","صفحه شروع ویندوز 8.1 نمایشی آماده است. روی کاشی‌ها کلیک کنید.")},900);
+});
+/* ---------- clock ---------- */
+function tickClock(){
+ var d=new Date(),t=timeStr(d);
+ $("#locktime").textContent=t;$("#lockdate").textContent=dateFa(d);
+ $("#tbtime").textContent=t;$("#tbdate").textContent=faNum(d.getDate())+"/"+faNum(d.getMonth()+1)+"/"+faNum(d.getFullYear());
+ $("#charmtime").textContent=t;$("#charmdate").textContent=dateFa(d);
+ $$(".livetile").forEach(function(el){el.textContent=t});
+}
+buildTiles();buildDesktopIcons();tickClock();setInterval(tickClock,1000);
+setTimeout(function(){if($("#boot").classList.contains("on"))show("download")},1400);
+</script>
+<style>
+#download{background:radial-gradient(1000px 560px at 85% -10%,rgba(0,210,255,.5),transparent 60%),linear-gradient(150deg,#123a7a,#0078d7 55%,#00a2ed);z-index:195;overflow:auto}
+.dlwrap{max-width:1040px;margin:0 auto;padding:44px 20px 60px}
+.dlhero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:28px}
+.dlhero h1{font-size:clamp(34px,6vw,54px);font-weight:200;margin:0 0 8px}
+.dlhero p{line-height:2;max-width:640px;margin:0;color:#e3edfb}
+.dlgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.dlgrid{grid-template-columns:1fr}}
+.dlcard{background:rgba(10,20,45,.45);border:1px solid rgba(255,255,255,.25);padding:24px;line-height:2}
+.dlcard h2{font-weight:300;font-size:27px;margin:0 0 10px}
+.dlcard ul{margin:0;padding-inline-start:20px}
+.tile:not(.wide) .tinfo{display:none}
+.tile:has(.big) svg{top:12px;width:28px;height:28px}
+.tile .tinfo,.tile .big{transition:transform .45s,opacity .45s}
+.tile.flip .tinfo,.tile.flip .big{transform:translateY(-8px);opacity:.25}
+.win{animation:winopen .18s ease-out}
+@keyframes winopen{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.chatlog{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:#eef3f9}
+.bubble{max-width:78%;padding:11px 15px;line-height:1.9;background:#fff;align-self:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.bubble.me{background:#cce8ff;align-self:flex-end}
+.chatrow{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+.chatrow input{flex:1;min-width:0}
+.minegrid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;max-width:430px;margin:0 auto}
+.minegrid button{aspect-ratio:1;border:0;background:#b9c9dd;font-size:17px;font-weight:700;min-height:36px;padding:0}
+.minegrid button.open{background:#eef2f7}
+.minegrid button.boom{background:#e81123;color:#fff}
+#traypanel{position:fixed;bottom:60px;inset-inline-end:14px;z-index:135;background:rgba(16,20,32,.96);color:#fff;padding:20px;width:min(320px,88vw);display:none;box-shadow:0 18px 50px rgba(0,0,0,.5);line-height:1.9}
+#traypanel.on{display:block}
+#traypanel input[type=range]{width:100%;accent-color:var(--accent2);height:36px}
+.reader{line-height:2.2;max-width:680px;margin:0 auto}
+.kbd{background:#eef2f8;border:1px solid #c4ccd8;border-bottom-width:3px;padding:1px 9px;font-family:Consolas,monospace;direction:ltr;display:inline-block}
+video.cam{width:100%;flex:1;background:#000;object-fit:cover;min-height:240px}
+.callface{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:60px;font-weight:700;color:#fff;margin:10px auto}
+</style>
+<script>
+/* ---------- download page + fullscreen ---------- */
+function toggleFS(){
+ try{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){toast("تمام‌صفحه","مرورگر اجازه تمام‌صفحه نداد.")})}
+ }catch(e){toast("تمام‌صفحه","تمام‌صفحه در این مرورگر در دسترس نیست.")}
+}
+$("#dlfs").addEventListener("click",toggleFS);
+$("#startfs").addEventListener("click",toggleFS);
+$("#dlskip").addEventListener("click",function(){show("setup")});
+$("#dlbtn").addEventListener("click",function(){
+ this.disabled=true;$("#dlskip").disabled=true;$("#dlprogress").hidden=false;
+ var msgs=["در حال دریافت فایل‌های شبیه‌ساز…","در حال بررسی فایل‌ها…","در حال آماده‌سازی نصب…"],p=0;
+ var t=setInterval(function(){
+  p+=Math.round(5+Math.random()*9);if(p>100)p=100;
+  $("#dlbar").style.width=p+"%";$("#dlpct").textContent=faNum(p);
+  $("#dlmsg").textContent=msgs[Math.min(2,Math.floor(p/40))];
+  if(p>=100){clearInterval(t);setTimeout(function(){show("setup");toast("دانلود تمام شد","حالا کلید نمایشی شبیه‌ساز را بگذارید.")},400)}
+ },170);
+});
+/* ---------- extra apps ---------- */
+installed.snake=true;
+var EXTRA=[
+ {id:"snake",title:"بازی مار",en:"Snake",icon:"game",color:"#107c10",group:"بازی‌ها",w:520,h:660},
+ {id:"mines",title:"مین‌روب",en:"Minesweeper",icon:"game",color:"#333f50",group:"بازی‌ها",w:560,h:640},
+ {id:"messages",title:"پیام‌ها",en:"Messages",icon:"mail",color:"#008272",group:"برنامه‌ها",w:760,h:580,max:1},
+ {id:"skype",title:"اسکایپ",en:"Skype",icon:"video",color:"#00aff0",group:"برنامه‌ها",w:760,h:580,max:1},
+ {id:"camera",title:"دوربین",en:"Camera",icon:"image",color:"#5c2e91",group:"برنامه‌ها",w:820,h:600,max:1},
+ {id:"reader",title:"کتاب‌خوان",en:"Reader",icon:"doc",color:"#d83b01",group:"برنامه‌ها",w:820,h:600,max:1},
+ {id:"recorder",title:"ضبط صدا",en:"Sound Recorder",icon:"music",color:"#e81123",group:"ابزارها",w:640,h:520},
+ {id:"notifs",title:"اعلان‌ها",en:"Notifications",icon:"news",color:"#ffb900",group:"ابزارها",w:640,h:540},
+ {id:"help",title:"راهنما و میانبرها",en:"Help",icon:"search",color:"#0078d7",group:"ابزارها",wide:1,w:820,h:600}
+];
+EXTRA.forEach(function(a){if(!appById[a.id]){APPS.push(a);appById[a.id]=a}});
+ICONS.bell='<path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6v-1c0-3.1-1.6-5.6-4.5-6.3V6a2.5 2.5 0 1 0-5 0v2.7C6.6 9.4 5 11.9 5 15v1l-2 2v1h18v-1z"/>';
+appById.notifs.icon="bell";appById.help.icon="search";
+var NOTIFLOG=[];
+var _toast=toast;
+toast=function(title,msg){NOTIFLOG.unshift({title:title,msg:msg,time:timeStr(new Date())});_toast(title,msg)};
+RENDER.notifs=function(body,win){
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>اعلان‌ها</h2><div class="nlist"></div></div></div>';
+ var list=$(".nlist",body);
+ if(!NOTIFLOG.length){var p=document.createElement("p");p.className="muted";p.textContent="هنوز اعلانی نیست؛ با کار کردن در شبیه‌ساز، اعلان‌ها اینجا جمع می‌شوند.";list.appendChild(p);return}
+ NOTIFLOG.forEach(function(n){
+  var card=document.createElement("div");card.className="card";card.style.marginBottom="10px";
+  var b=document.createElement("b");b.textContent=n.title;
+  var t=document.createElement("span");t.className="muted small";t.textContent=" "+n.time;
+  var m=document.createElement("p");m.className="muted";m.style.margin="4px 0";m.textContent=n.msg;
+  card.appendChild(b);card.appendChild(t);card.appendChild(m);list.appendChild(card);
+ });
+};
+RENDER.messages=function(body,win){
+ body.innerHTML='<div class="app"><div class="toolbar"><b>سارا محمدی</b><span class="muted small">آنلاین (نمایشی)</span></div><div class="chatlog"></div><form class="chatrow"><input class="field" placeholder="پیام بنویسید…"><button class="btn" type="submit">ارسال</button></form></div>';
+ var log=$(".chatlog",body);
+ function add(text,me){var d=document.createElement("div");d.className="bubble"+(me?" me":"");d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ add("سلام امیر! شبیه‌ساز ویندوز 8.1 چطور شده؟");
+ add("سلام! صفحه شروع و کاشی‌هاش خیلی شبیه اصلش شده.",true);
+ add("عالیه! بازی مار و مین‌روب رو هم امتحان کن.");
+ var replies=["چه جالب!","آفرین، ادامه بده.","حتماً امتحانش می‌کنم.","ممنون که گفتی!"];
+ $("form",body).addEventListener("submit",function(e){
+  e.preventDefault();var inp=$("input",body),v=inp.value.trim();if(!v)return;
+  add(v,true);inp.value="";
+  setTimeout(function(){add(replies[Math.floor(Math.random()*replies.length)])},900);
+ });
+};
+RENDER.skype=function(body,win){
+ var contacts=[["سارا محمدی","س","#5c2e91"],["رضا کریمی","ر","#107c10"],["مریم احمدی","م","#b4009e"]];
+ body.innerHTML='<div class="app"><div class="pad mainpane" style="overflow:auto"><h2>اسکایپ <span class="muted small">(نمایشی)</span></h2><div class="cards">'+
+ contacts.map(function(c,i){return '<div class="card" style="text-align:center"><div class="callface" style="background:'+c[2]+';width:92px;height:92px;font-size:40px">'+c[1]+'</div><h3>'+c[0]+'</h3><button class="btn" data-call="'+i+'">تماس تصویری</button></div>'}).join("")+"</div></div></div>";
+ $$("[data-call]",body).forEach(function(b){b.addEventListener("click",function(){
+  var c=contacts[+b.dataset.call],sec=0;
+  body.innerHTML='<div class="app" style="background:#0b2a3d;color:#fff"><div class="pad" style="text-align:center;overflow:auto"><div class="callface" style="background:'+c[2]+'">'+c[1]+'</div><h2>'+c[0]+'</h2><p class="ctime" style="direction:ltr">00:00</p><p class="small" style="opacity:.8">تماس نمایشی داخل شبیه‌ساز؛ تماس واقعی برقرار نمی‌شود.</p><p><button class="btn" data-a="mute" style="background:#33566e">بی‌صدا</button> <button class="btn" data-a="end" style="background:#e81123">پایان تماس</button></p></div></div>';
+  var t=setInterval(function(){sec++;var el=$(".ctime",body);if(el)el.textContent=pad2(Math.floor(sec/60))+":"+pad2(sec%60)},1000);
+  win.timers.push(t);
+  $('[data-a="mute"]',body).addEventListener("click",function(){this.textContent=this.textContent==="بی‌صدا"?"صدادار":"بی‌صدا"});
+  $('[data-a="end"]',body).addEventListener("click",function(){clearInterval(t);RENDER.skype(body,win);toast("اسکایپ","تماس نمایشی تمام شد.")});
+ })});
+};
+RENDER.camera=function(body,win){
+ body.innerHTML='<div class="app" style="background:#111;color:#fff"><video class="cam" autoplay playsinline muted hidden></video><canvas class="camdemo" style="flex:1;width:100%;min-height:240px;background:#000"></canvas><div style="padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" data-a="start">روشن کردن دوربین واقعی</button><button class="btn ghost" data-a="shot">گرفتن عکس</button><span class="small" style="opacity:.8">اگر اجازه دوربین ندهید، منظره نمایشی نشان داده می‌شود.</span></div></div>';
+ var cv=$(".camdemo",body),ctx=cv.getContext("2d"),vid=$("video",body),stream=null,raf=null;
+ function frame(t){
+  cv.width=cv.clientWidth*2;cv.height=Math.max(240,cv.clientHeight)*2;
+  var g=ctx.createLinearGradient(0,0,0,cv.height);g.addColorStop(0,"#87ceeb");g.addColorStop(.65,"#dff3ff");g.addColorStop(.66,"#4da34d");g.addColorStop(1,"#2e7d32");
+  ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(cv.width*.82,cv.height*.18,54,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  for(var i=0;i<3;i++){var x=((t/28+i*430)%(cv.width+360))-180,y=cv.height*(.14+i*.09);
+   ctx.beginPath();ctx.ellipse(x,y,95,30,0,0,7);ctx.ellipse(x+62,y+8,70,24,0,0,7);ctx.fill()}
+  ctx.fillStyle="#1b5e20";ctx.beginPath();ctx.moveTo(0,cv.height);ctx.lineTo(cv.width*.34,cv.height*.55);ctx.lineTo(cv.width*.62,cv.height);ctx.fill();
+  raf=requestAnimationFrame(frame);
+ }
+ raf=requestAnimationFrame(frame);
+ win.cleanup=function(){if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(function(tr){tr.stop()})};
+ $('[data-a="start"]',body).addEventListener("click",function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("دوربین","دوربین در این مرورگر در دسترس نیست؛ منظره نمایشی را می‌بینید.");return}
+  navigator.mediaDevices.getUserMedia({video:true}).then(function(s){
+   stream=s;vid.srcObject=s;vid.hidden=false;cv.style.display="none";toast("دوربین","دوربین واقعی روشن شد.");
+  }).catch(function(){toast("دوربین","اجازه دوربین داده نشد؛ منظره نمایشی ادامه دارد.")});
+ });
+ $('[data-a="shot"]',body).addEventListener("click",function(){
+  var out=document.createElement("canvas");
+  if(stream&&vid.videoWidth){out.width=vid.videoWidth;out.height=vid.videoHeight;out.getContext("2d").drawImage(vid,0,0)}
+  else{out.width=cv.width;out.height=cv.height;out.getContext("2d").drawImage(cv,0,0)}
+  out.toBlob(function(b){download("عکس دوربین.png",b);toast("دوربین","عکس گرفته و دانلود شد.")});
+ });
+};
+RENDER.reader=function(body,win){
+ var size=18,page=0;
+ var pages=[
+  ["فصل اول: صفحه شروع","ویندوز 8.1 با صفحه شروعی رنگی شناخته می‌شد؛ کاشی‌های زنده اطلاعات را همان‌جا نشان می‌دادند و کاربر بدون باز کردن برنامه از ایمیل، آب‌وهوا و تقویم باخبر می‌شد."],
+  ["فصل دوم: دسکتاپ آشنا","با وجود چهره تازه، دسکتاپ کلاسیک و تسک‌بار همچنان قلب کارهای روزمره بودند و در نسخه 8.1 دکمه شروع هم برگشت."],
+  ["فصل سوم: این شبیه‌ساز","این برنامه همان حس را داخل مرورگر بازسازی می‌کند: کاشی، پنجره، Charms و برنامه‌های کوچک اما واقعی مثل ماشین‌حساب و نقاشی."]
+ ];
+ function draw(){
+  body.innerHTML='<div class="app"><div class="toolbar"><button data-a="prev">صفحه قبل</button><span class="muted small">صفحه '+faNum(page+1)+' از '+faNum(pages.length)+'</span><button data-a="next">صفحه بعد</button><span style="margin-inline-start:auto"></span><button data-a="smaller">الف−</button><button data-a="bigger">الف+</button></div><div class="mainpane"><div class="reader" style="font-size:'+size+'px"><h2>'+pages[page][0]+'</h2><p>'+pages[page][1]+"</p></div></div></div>";
+  $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){
+   var a=b.dataset.a;
+   if(a==="next")page=Math.min(pages.length-1,page+1);
+   else if(a==="prev")page=Math.max(0,page-1);
+   else if(a==="bigger")size=Math.min(28,size+2);
+   else size=Math.max(13,size-2);
+   draw();
+  })});
+ }
+ draw();
+};
+RENDER.recorder=function(body,win){
+ var recording=false,sec=0,rec=null,chunks=[],stream=null;
+ body.innerHTML='<div class="app"><div class="pad" style="text-align:center;overflow:auto"><h2>ضبط صدا</h2><div class="digital rtime">00:00</div><canvas class="wave" width="520" height="110" style="max-width:92%;background:#10131c"></canvas><p><button class="btn" data-a="toggle" style="background:#e81123">● شروع ضبط</button></p><p class="muted small rmsg">با اجازه میکروفون، صدای واقعی ضبط و قابل دانلود می‌شود؛ بدون اجازه، ضبط نمایشی است.</p><div class="rlist"></div></div></div>';
+ var cv=$(".wave",body),ctx=cv.getContext("2d");
+ function wave(t){
+  ctx.fillStyle="#10131c";ctx.fillRect(0,0,520,110);ctx.strokeStyle="#33c1ff";ctx.lineWidth=3;ctx.beginPath();
+  for(var x=0;x<520;x+=6){var y=55+(recording?Math.sin(x/22+t/90)*34*Math.random():Math.sin(x/30)*4);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+  ctx.stroke();
+  if(recording)requestAnimationFrame(wave);
+ }
+ wave(0);
+ var tick=setInterval(function(){if(recording){sec++;$(".rtime",body).textContent=pad2(Math.floor(sec/60))+":"+pad2(sec%60)}},1000);
+ win.timers.push(tick);
+ win.cleanup=function(){if(stream)stream.getTracks().forEach(function(tr){tr.stop()})};
+ $('[data-a="toggle"]',body).addEventListener("click",function(){
+  var btn=this;
+  if(!recording){
+   recording=true;sec=0;btn.textContent="■ توقف ضبط";requestAnimationFrame(wave);
+   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+     stream=s;chunks=[];rec=new MediaRecorder(s);
+     rec.ondataavailable=function(e){chunks.push(e.data)};
+     rec.onstop=function(){
+      var blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+      $(".rlist",body).innerHTML='<p><audio controls src="'+URL.createObjectURL(blob)+'" style="max-width:100%"></audio></p><p><button class="btn ghost" id="rdl">دانلود ضبط</button></p>';
+      $("#rdl",body).addEventListener("click",function(){download("ضبط صدا.webm",blob)});
+     };
+     rec.start();
+    }).catch(function(){$(".rmsg",body).textContent="اجازه میکروفون داده نشد؛ ضبط نمایشی ادامه دارد."});
+   }
+  }else{
+   recording=false;btn.textContent="● شروع ضبط";wave(0);
+   if(rec&&rec.state!=="inactive")rec.stop();
+   else $(".rlist",body).innerHTML='<p class="muted">ضبط نمایشی '+faNum(sec)+' ثانیه‌ای تمام شد.</p>';
+   toast("ضبط صدا","ضبط تمام شد.");
+  }
+ });
+};
+RENDER.mines=function(body,win){
+ var N=9,MINES=10,cells=[],over=false,flagMode=false,opened=0;
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto;text-align:center"><h2 style="margin-bottom:4px">مین‌روب</h2><p class="muted small mmsg">روی خانه‌ها کلیک کنید؛ مین‌ها را پیدا نکنید!</p><p><button class="btn ghost" data-a="flag">حالت پرچم: خاموش</button> <button class="btn" data-a="reset">بازی جدید</button></p><div class="minegrid"></div></div></div>';
+ var grid=$(".minegrid",body);
+ function neighbors(i){var x=i%N,y=Math.floor(i/N),r=[];for(var dy=-1;dy<2;dy++)for(var dx=-1;dx<2;dx++){var nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&!(dx===0&&dy===0))r.push(ny*N+nx)}return r}
+ function reset(){
+  cells=[];over=false;opened=0;
+  for(var i=0;i<N*N;i++)cells.push({mine:false,open:false,flag:false,n:0});
+  var placed=0;while(placed<MINES){var j=Math.floor(Math.random()*N*N);if(!cells[j].mine){cells[j].mine=true;placed++}}
+  cells.forEach(function(c,i){c.n=neighbors(i).filter(function(k){return cells[k].mine}).length});
+  $(".mmsg",body).textContent="روی خانه‌ها کلیک کنید؛ مین‌ها را پیدا نکنید!";
+  draw();
+ }
+ function draw(){
+  grid.innerHTML=cells.map(function(c,i){
+   var txt=c.open?(c.mine?"💣":(c.n?faNum(c.n):"")):(c.flag?"🚩":"");
+   return '<button data-i="'+i+'" class="'+(c.open?"open":"")+(c.open&&c.mine?" boom":"")+'" style="color:'+["","#0078d7","#107c10","#e81123","#5c2e91","#d83b01","#008272","#111","#666"][c.n]+'">'+txt+"</button>";
+  }).join("");
+  $$("button",grid).forEach(function(b){b.addEventListener("click",function(){click(+b.dataset.i)})});
+ }
+ function reveal(i){
+  var c=cells[i];if(c.open||c.flag)return;c.open=true;opened++;
+  if(c.n===0&&!c.mine)neighbors(i).forEach(reveal);
+ }
+ function click(i){
+  if(over)return;var c=cells[i];
+  if(flagMode){if(!c.open){c.flag=!c.flag;draw()}return}
+  if(c.flag)return;
+  if(c.mine){over=true;cells.forEach(function(x){if(x.mine)x.open=true});$(".mmsg",body).textContent="بوم! روی مین رفتید. بازی جدید را بزنید.";draw();return}
+  reveal(i);
+  if(opened===N*N-MINES){over=true;$(".mmsg",body).textContent="آفرین! همه خانه‌های امن را باز کردید. 🎉";toast("مین‌روب","برنده شدید!")}
+  draw();
+ }
+ $('[data-a="flag"]',body).addEventListener("click",function(){flagMode=!flagMode;this.textContent="حالت پرچم: "+(flagMode?"روشن":"خاموش")});
+ $('[data-a="reset"]',body).addEventListener("click",reset);
+ reset();
+};
+RENDER.help=function(body,win){
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto;line-height:2"><h2>راهنما و میانبرها</h2>'+
+ '<div class="cards">'+
+ [["شروع و دسکتاپ","از کاشی «دسکتاپ» یا دکمه شروع تسک‌بار بین دو محیط جابه‌جا شوید. نوار Charms با دکمه ذره‌بین کنار صفحه باز می‌شود."],
+  ["پنجره‌ها","نوار عنوان را بکشید تا پنجره جابه‌جا شود؛ گوشه پنجره را بکشید تا اندازه عوض شود؛ کشیدن به لبه چپ یا راست، پنجره را Snap می‌کند."],
+  ["راست‌کلیک","روی دسکتاپ راست‌کلیک کنید: تازه‌سازی، پوشه جدید و شخصی‌سازی. روی تسک‌بار هم منوی مدیر وظایف هست."],
+  ["شخصی‌سازی","در تنظیمات، رنگ تأکیدی، پس‌زمینه دسکتاپ و رنگ صفحه شروع را عوض کنید. صدا و روشنایی از آیکن‌های تسک‌بار تنظیم می‌شود."]]
+ .map(function(c){return '<div class="card"><h3>'+c[0]+'</h3><p class="muted">'+c[1]+"</p></div>"}).join("")+"</div>"+
+ '<h3>میانبرهای صفحه‌کلید</h3><table class="tbl">'+
+ [["Win","صفحه شروع / دسکتاپ"],["Win + D","نمایش دسکتاپ"],["Win + E","فایل اکسپلورر"],["Win + R","خط فرمان"],["Win + L","قفل کردن"],["Alt + Tab","جابه‌جایی بین پنجره‌ها"],["Ctrl + Alt + ←/→","Snap پنجره فعال"],["Esc","بستن جستجو و منوها"]]
+ .map(function(r){return "<tr><td><span class='kbd'>"+r[0]+"</span></td><td>"+r[1]+"</td></tr>"}).join("")+"</table></div></div>";
+};
+/* ---------- news with tabs ---------- */
+RENDER.news=function(body,win){
+ var data={
+  "خبرها":[["ویندوز 8.1؛ یادآوری یک دوران","ویندوز 8.1 در سال ۲۰۱۳ عرضه شد و دکمه شروع را برگرداند. پشتیبانی رسمی آن در ۱۰ ژانویه ۲۰۲۳ پایان یافت.","#c50f1f"],["کاشی‌های زنده چه بودند؟","صفحه شروع با کاشی‌های رنگی و زنده، اطلاعات برنامه‌ها را بدون باز کردنشان نشان می‌داد.","#0078d7"],["این شبیه‌ساز چه می‌کند؟","ظاهر و کارکردهای اصلی ویندوز 8.1 را داخل مرورگر بازسازی می‌کند؛ سبک و بدون نصب واقعی.","#107c10"]],
+  "ورزش":[["ورزش امروز (نمایشی)","نتایج زنده در شبیه‌ساز نیست؛ این بخش نمونه چیدمان بخش ورزشی است.","#107c10"],["تمرین روزانه","نیم ساعت پیاده‌روی، بهترین شروع برای یک روز پرانرژی است.","#f7630c"]],
+  "مالی":[["بازارها (نمایشی)","قیمت واقعی در این شبیه‌ساز نمایش داده نمی‌شود؛ برای نرخ روز از منبع رسمی استفاده کنید.","#333f50"],["پس‌انداز هوشمند","هر ماه بخش کوچکی از درآمد را کنار بگذارید؛ عادت کوچک، نتیجه بزرگ.","#5c2e91"]]
+ };
+ var tab="خبرها";
+ function draw(){
+  body.innerHTML='<div class="app"><div class="tabs">'+Object.keys(data).map(function(t){return '<button data-tab="'+t+'" class="'+(t===tab?"on":"")+'">'+t+"</button>"}).join("")+'</div><div class="pad" style="overflow:auto"><p class="muted">مطالب نمونه داخل شبیه‌ساز</p><div class="cards">'+
+  data[tab].map(function(a){return '<article class="card"><div style="height:90px;background:'+a[2]+';margin:-18px -18px 14px"></div><h3>'+a[0]+'</h3><p class="muted" style="line-height:1.9">'+a[1]+"</p></article>"}).join("")+"</div></div></div>";
+  $$("[data-tab]",body).forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;draw()})});
+ }
+ draw();
+};
+/* ---------- calendar with events ---------- */
+var CALEVENTS={};
+RENDER.calendar=function(body,win){
+ var now=new Date(),view=new Date(now.getFullYear(),now.getMonth(),1),sel=null;
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><div class="calhead"><button class="btn ghost" data-a="prev">ماه قبل</button><h2 class="ctitle" style="margin:0"></h2><button class="btn ghost" data-a="next">ماه بعد</button></div><div class="calgrid"></div><p class="muted">امروز: '+dateFa(now)+' · روی یک روز کلیک کنید تا رویداد اضافه کنید.</p><div class="evbox"></div></div></div>';
+ function key(y,m,d){return y+"-"+m+"-"+d}
+ function draw(){
+  $(".ctitle",body).textContent=FA_MON[view.getMonth()]+" "+faNum(view.getFullYear());
+  var first=new Date(view.getFullYear(),view.getMonth(),1),startDow=(first.getDay()+1)%7;
+  var daysIn=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  var prevDays=new Date(view.getFullYear(),view.getMonth(),0).getDate();
+  var html=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"].map(function(d){return '<div class="dow">'+d+"</div>"}).join("");
+  for(var i=0;i<42;i++){
+   var dnum=i-startDow+1,dim=false;
+   if(dnum<1){dnum=prevDays+dnum;dim=true}
+   if(dnum>daysIn){dnum-=daysIn;dim=true}
+   var today=!dim&&view.getFullYear()===now.getFullYear()&&view.getMonth()===now.getMonth()&&dnum===now.getDate();
+   var has=!dim&&CALEVENTS[key(view.getFullYear(),view.getMonth(),dnum)];
+   html+='<button class="day'+(dim?" dim":"")+(today?" today":"")+'" data-d="'+(dim?"":dnum)+'" style="text-align:right;cursor:pointer">'+faNum(dnum)+(has?'<span style="display:block;font-size:11px;color:'+(today?"#fff":"var(--accent)")+'">● '+has+"</span>":"")+"</button>";
+  }
+  $(".calgrid",body).innerHTML=html;
+  $$(".day[data-d]",body).forEach(function(b){if(b.dataset.d)b.addEventListener("click",function(){sel=+b.dataset.d;drawEv()})});
+  drawEv();
+ }
+ function drawEv(){
+  var box=$(".evbox",body);
+  if(!sel){box.innerHTML="";return}
+  var k=key(view.getFullYear(),view.getMonth(),sel);
+  box.innerHTML='<div class="card"><h3>رویداد '+faNum(sel)+" "+FA_MON[view.getMonth()]+'</h3>'+(CALEVENTS[k]?'<p>📌 '+esc(CALEVENTS[k])+'</p>':'<p class="muted">رویدادی نیست.</p>')+'<p style="display:flex;gap:8px;flex-wrap:wrap"><input class="field evinput" placeholder="عنوان رویداد…" style="flex:1;min-width:180px"><button class="btn" data-a="addev">افزودن رویداد</button>'+(CALEVENTS[k]?'<button class="btn ghost" data-a="delev">حذف</button>':"")+"</p></div>";
+  var add=$('[data-a="addev"]',box);
+  if(add)add.addEventListener("click",function(){var v=$(".evinput",box).value.trim();if(!v)return;CALEVENTS[k]=v;draw();toast("تقویم","رویداد اضافه شد.")});
+  var del=$('[data-a="delev"]',box);
+  if(del)del.addEventListener("click",function(){delete CALEVENTS[k];draw()});
+ }
+ $$("[data-a]",body).forEach(function(b){b.addEventListener("click",function(){view.setMonth(view.getMonth()+(b.dataset.a==="next"?1:-1));sel=null;draw()})});
+ draw();
+};
+/* ---------- tray panel: volume / brightness / wifi ---------- */
+var trayPanel=document.createElement("div");trayPanel.id="traypanel";
+trayPanel.innerHTML='<h3 style="margin:0 0 8px;font-weight:500">تنظیمات سریع</h3>'+
+ '<label>🔊 بلندی صدا <span class="volval">۶۰٪</span></label><input type="range" class="vol" min="0" max="100" value="60" aria-label="بلندی صدا">'+
+ '<label>☀️ روشنایی <span class="brival">۱۰۰٪</span></label><input type="range" class="bri" min="55" max="115" value="100" aria-label="روشنایی">'+
+ '<p><button class="btn ghost wifitoggle" style="width:100%">Wi-Fi خانه: متصل</button></p>'+
+ '<p><button class="btn ghost fstoggle" style="width:100%">حالت تمام‌صفحه</button></p>';
+document.body.appendChild(trayPanel);
+window.__vol=.6;
+$(".vol",trayPanel).addEventListener("input",function(){window.__vol=this.value/100;$(".volval",trayPanel).textContent=faNum(this.value)+"٪"});
+$(".bri",trayPanel).addEventListener("input",function(){
+ $(".brival",trayPanel).textContent=faNum(this.value)+"٪";
+ var f="brightness("+this.value/100+")";
+ ["#desktop","#start"].forEach(function(s){$(s).style.filter=f});
+});
+var wifiOn=true;
+$(".wifitoggle",trayPanel).addEventListener("click",function(){wifiOn=!wifiOn;this.textContent=wifiOn?"Wi-Fi خانه: متصل":"Wi-Fi: خاموش";toast("شبکه",wifiOn?"Wi-Fi روشن و متصل شد. (نمایشی)":"Wi-Fi خاموش شد. (نمایشی)")});
+$(".fstoggle",trayPanel).addEventListener("click",toggleFS);
+function toggleTrayPanel(){trayPanel.classList.toggle("on")}
+/* rewire tray buttons (clone to drop old listeners) */
+["traywifi","trayvol","traybat"].forEach(function(id){
+ var old=document.getElementById(id),clone=old.cloneNode(true);
+ old.parentNode.replaceChild(clone,old);
+ clone.addEventListener("click",function(){
+  if(id==="traybat")toast("باتری","باتری: ۸۷٪ — در حال شارژ (نمایشی)");
+  else toggleTrayPanel();
+ });
+});
+document.addEventListener("pointerdown",function(e){
+ if(!e.target.closest("#traypanel")&&!e.target.closest(".tray"))trayPanel.classList.remove("on");
+});
+/* ---------- snap + shortcuts ---------- */
+function snapWin(id,side){
+ var w=wins[id];if(!w)return;var el=w.el;
+ el.classList.remove("max","min");
+ var vw=window.innerWidth,vh=window.innerHeight-52;
+ el.style.width=Math.floor(vw/2)+"px";el.style.height=vh+"px";el.style.top="0px";
+ el.style.left=(side==="left"?0:Math.ceil(vw/2))+"px";el.style.insetInlineStart="auto";el.style.right="auto";
+ focusWin(id);if(w.onResize)w.onResize();
+}
+var dragWinEl=null;
+document.addEventListener("pointerdown",function(e){
+ var bar=e.target.closest(".winbar");
+ dragWinEl=bar?bar.closest(".win"):null;
+});
+document.addEventListener("pointerup",function(e){
+ if(!dragWinEl)return;
+ var id=dragWinEl.dataset.app;dragWinEl=null;
+ if(e.clientX<=6)snapWin(id,"left");
+ else if(e.clientX>=window.innerWidth-6)snapWin(id,"right");
+ else if(e.clientY<=4)winAction(id,"max");
+});
+document.addEventListener("keydown",function(e){
+ if(!document.body.classList.contains("shell"))return;
+ var k=e.key.toLowerCase();
+ if(e.altKey&&e.key==="Tab"){
+  e.preventDefault();
+  var ids=Object.keys(wins).filter(function(id){return !wins[id].el.classList.contains("min")});
+  if(ids.length>1){var cur=ids.indexOf(activeId());focusWin(ids[(cur+1)%ids.length])}
+  return;
+ }
+ if(e.ctrlKey&&e.altKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+  e.preventDefault();var id=activeId();if(id)snapWin(id,e.key==="ArrowLeft"?"left":"right");return;
+ }
+ if(e.metaKey||e.key==="Meta"){
+  if(k==="d"){e.preventDefault();goDesktop();Object.keys(wins).forEach(function(id){wins[id].el.classList.add("min")});updateTaskbar()}
+  else if(k==="e"){e.preventDefault();openApp("explorer")}
+  else if(k==="r"){e.preventDefault();openApp("cmd")}
+  else if(k==="l"){e.preventDefault();show("lock")}
+ }
+});
+/* ---------- live tile flip ---------- */
+setInterval(function(){
+ $$("#tiles .tile").forEach(function(t,i){if(i%3===0)t.classList.toggle("flip")});
+},2600);
+buildTiles();buildDesktopIcons();
+/* ---------- virtual machine settings ---------- */
+var VM={ram:4,cpu:2,disk:120,gpu:256,net:"NAT"};
+function vmSummary(){return "RAM: "+faNum(VM.ram)+" گیگابایت · پردازنده: "+faNum(VM.cpu)+" هسته · دیسک: "+faNum(VM.disk)+" گیگابایت · گرافیک: "+faNum(VM.gpu)+" مگابایت · شبکه: "+VM.net}
+function vmControlsHTML(){
+ return '<div class="vmctl" style="line-height:2.1">'+
+ '<label>حافظه RAM: <b class="vm-ram-v">'+faNum(VM.ram)+' گیگابایت</b></label><input type="range" class="vm-ram" min="1" max="16" step="1" value="'+VM.ram+'" style="width:100%;accent-color:var(--accent2);height:36px" aria-label="حافظه RAM">'+
+ '<label>هسته‌های پردازنده: <b class="vm-cpu-v">'+faNum(VM.cpu)+' هسته</b></label><input type="range" class="vm-cpu" min="1" max="8" step="1" value="'+VM.cpu+'" style="width:100%;accent-color:var(--accent2);height:36px" aria-label="هسته پردازنده">'+
+ '<label>حافظه ذخیره‌سازی مجازی: <b class="vm-disk-v">'+faNum(VM.disk)+' گیگابایت</b></label><input type="range" class="vm-disk" min="20" max="500" step="10" value="'+VM.disk+'" style="width:100%;accent-color:var(--accent2);height:36px" aria-label="حافظه ذخیره‌سازی">'+
+ '<label>حافظه گرافیکی: </label><select class="field vm-gpu" style="min-height:40px;padding:6px 10px">'+[64,128,256,512,1024].map(function(g){return '<option value="'+g+'"'+(g===VM.gpu?" selected":"")+">"+faNum(g)+" مگابایت</option>"}).join("")+"</select> "+
+ '<label>شبکه: </label><select class="field vm-net" style="min-height:40px;padding:6px 10px">'+["NAT","Bridged (نمایشی)","خاموش"].map(function(n){return '<option'+(n===VM.net?" selected":"")+">"+n+"</option>"}).join("")+"</select>"+
+ '<p class="vm-summary" style="background:rgba(127,160,220,.16);padding:10px 14px">'+vmSummary()+"</p>"+
+ '<p class="small" style="opacity:.8">این تنظیمات سخت‌افزار ماشین مجازی شبیه‌ساز است؛ روی سرعت واقعی گوشی یا رایانه شما اثری ندارد، اما Task Manager و ظرفیت دیسک بر اساس آن تغییر می‌کند.</p></div>';
+}
+function wireVM(root){
+ function sync(){
+  $$(".vm-ram-v",root).forEach(function(e){e.textContent=faNum(VM.ram)+" گیگابایت"});
+  $$(".vm-cpu-v",root).forEach(function(e){e.textContent=faNum(VM.cpu)+" هسته"});
+  $$(".vm-disk-v",root).forEach(function(e){e.textContent=faNum(VM.disk)+" گیگابایت"});
+  $$(".vm-summary",root).forEach(function(e){e.textContent=vmSummary()});
+  $$(".vm-summary",document).forEach(function(e){e.textContent=vmSummary()});
+ }
+ var r=$(".vm-ram",root),c=$(".vm-cpu",root),d=$(".vm-disk",root),g=$(".vm-gpu",root),n=$(".vm-net",root);
+ if(r)r.addEventListener("input",function(){VM.ram=+this.value;sync()});
+ if(c)c.addEventListener("input",function(){VM.cpu=+this.value;sync()});
+ if(d)d.addEventListener("input",function(){VM.disk=+this.value;sync()});
+ if(g)g.addEventListener("change",function(){VM.gpu=+this.value;sync();toast("ماشین مجازی","حافظه گرافیکی: "+faNum(VM.gpu)+" مگابایت")});
+ if(n)n.addEventListener("change",function(){VM.net=this.value;sync();toast("ماشین مجازی","شبکه: "+VM.net)});
+ sync();
+}
+/* VM card on download page (before install) */
+(function(){
+ var grid=$("#download .dlgrid");
+ var card=document.createElement("div");card.className="dlcard";card.style.gridColumn="1/-1";
+ card.innerHTML="<h2>تنظیمات ماشین مجازی</h2><p style='color:#c9d4ea'>قبل از نصب، سخت‌افزار ویندوز شبیه‌سازی‌شده را مشخص کنید:</p>"+vmControlsHTML();
+ grid.appendChild(card);wireVM(card);
+ var setupCard=$("#setup .setupcard");
+ var note=document.createElement("p");note.className="vm-summary";note.style.cssText="background:#eef4fc;padding:10px 14px";
+ note.textContent=vmSummary();setupCard.appendChild(note);
+})();
+/* VM + My Apps inside Settings */
+var _settingsRender=RENDER.settings;
+RENDER.settings=function(body,win){
+ _settingsRender(body,win);
+ var side=$(".side",body),pane=$("#setpane",body);
+ var b1=document.createElement("button");b1.innerHTML=icon("pc")+"<span>ماشین مجازی</span>";
+ var b2=document.createElement("button");b2.innerHTML=icon("bag")+"<span>برنامه‌های من</span>";
+ side.appendChild(b1);side.appendChild(b2);
+ b1.addEventListener("click",function(){
+  $$("button",side).forEach(function(x){x.classList.toggle("on",x===b1)});
+  pane.innerHTML="<h2>ماشین مجازی</h2>"+vmControlsHTML();wireVM(pane);
+ });
+ b2.addEventListener("click",function(){openApp("myapps")});
+};
+/* Task Manager reflects VM */
+var _tmRender=RENDER.taskmgr;
+RENDER.taskmgr=function(body,win){
+ _tmRender(body,win);
+ var pad=$(".pad",body),box=document.createElement("div");
+ box.className="card";box.style.marginBottom="14px";
+ pad.insertBefore(box,pad.children[2]||null);
+ function drawVM(){
+  var usedRam=(VM.ram*(0.32+Math.random()*0.25));
+  var cores="";
+  for(var i=0;i<VM.cpu;i++){var u=Math.round(8+Math.random()*62);cores+='<div style="display:flex;gap:10px;align-items:center"><span class="small" style="width:64px">هسته '+faNum(i+1)+'</span><div class="meter" style="flex:1"><i style="width:'+u+'%"></i></div><span class="small">'+faNum(u)+"٪</span></div>"}
+  box.innerHTML="<h3 style='margin-top:0'>سخت‌افزار ماشین مجازی</h3><p class='muted'>"+vmSummary()+"</p>"+cores+
+  '<p class="small" style="margin:10px 0 4px">مصرف RAM: '+faNum(usedRam.toFixed(1))+" از "+faNum(VM.ram)+' گیگابایت</p><div class="meter" style="height:12px"><i style="width:'+Math.round(usedRam/VM.ram*100)+'%"></i></div>'+
+  '<p class="small" style="margin:10px 0 4px">دیسک مجازی: '+faNum(18)+" از "+faNum(VM.disk)+' گیگابایت</p><div class="meter" style="height:12px"><i style="width:'+Math.max(2,Math.round(18/VM.disk*100))+'%"></i></div>';
+ }
+ drawVM();
+ var t=setInterval(drawVM,2600);win.timers.push(t);
+};
+/* Explorer disk capacity reflects VM */
+var _expRender=RENDER.explorer;
+RENDER.explorer=function(body,win,arg){
+ _expRender(body,win,arg);
+ var pane=$(".mainpane",body),bar=document.createElement("div");
+ bar.className="card";bar.style.marginBottom="14px";
+ bar.innerHTML='<b>دیسک محلی (C:)</b><div class="meter" style="height:14px;margin:8px 0"><i style="width:'+Math.max(2,Math.round(18/VM.disk*100))+'%"></i></div><span class="muted small">'+faNum(VM.disk-18)+" گیگابایت آزاد از "+faNum(VM.disk)+" گیگابایت (حافظه مجازی انتخاب‌شده)</span>";
+ pane.insertBefore(bar,pane.firstChild);
+};
+/* ---------- my apps: add user's files ---------- */
+var MYAPPS=[],myAppSeq=0;
+APPS.push({id:"myapps",title:"برنامه‌های من",en:"My Apps",icon:"bag",color:"#d83b01",group:"ابزارها",wide:1,w:860,h:600});
+appById.myapps=APPS[APPS.length-1];
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmtSize(bytes){
+ if(bytes<1024)return faNum(bytes)+" بایت";
+ if(bytes<1048576)return faNum((bytes/1024).toFixed(1))+" کیلوبایت";
+ if(bytes<1073741824)return faNum((bytes/1048576).toFixed(1))+" مگابایت";
+ return faNum((bytes/1073741824).toFixed(2))+" گیگابایت";
+}
+function fileKind(f){
+ var n=f.name.toLowerCase();
+ if(f.type.indexOf("image/")===0||/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n))return"image";
+ if(f.type.indexOf("text/")===0||/\.(txt|md|log|json|csv|html?|css|js)$/.test(n))return"text";
+ if(f.type.indexOf("audio/")===0||/\.(mp3|wav|ogg|m4a)$/.test(n))return"audio";
+ if(f.type.indexOf("video/")===0||/\.(mp4|webm|mov)$/.test(n))return"video";
+ if(/\.pdf$/.test(n))return"pdf";
+ if(/\.(exe|msi|bat|com|dll)$/.test(n))return"exe";
+ return"other";
+}
+function registerUserApp(file){
+ var id="userapp_"+(++myAppSeq),kind=fileKind(file);
+ var clean=file.name.replace(/\.[^.]+$/,"")||file.name;
+ var app={id:id,title:esc(clean),en:esc(file.name),icon:kind==="image"?"image":kind==="text"?"note":kind==="audio"?"music":kind==="video"?"video":"game",color:["#0078d7","#107c10","#d83b01","#5c2e91","#b4009e"][myAppSeq%5],group:"برنامه‌های من",w:820,h:600,max:kind==="image"||kind==="video"||kind==="pdf"};
+ APPS.push(app);appById[id]=app;
+ var entry={id:id,file:file,kind:kind,name:file.name,size:file.size};
+ MYAPPS.push(entry);
+ RENDER[id]=function(body,win){
+  if(kind==="image"){
+   var url=URL.createObjectURL(file);
+   body.innerHTML='<div class="photoview"><div class="toolbar" style="background:#1a1a1a;border:0"><span style="color:#fff">'+esc(file.name)+' · '+fmtSize(file.size)+'</span></div><div style="flex:1;display:grid;place-items:center;overflow:auto;padding:12px"><img alt="" style="max-width:100%;max-height:100%"></div></div>';
+   $("img",body).src=url;$("img",body).alt=file.name;
+  }else if(kind==="text"){
+   body.innerHTML='<div class="app"><div class="toolbar"><span>'+esc(file.name)+' · '+fmtSize(file.size)+'</span></div><pre class="mainpane" style="white-space:pre-wrap;line-height:1.9;margin:0;font-family:inherit">در حال خواندن فایل…</pre></div>';
+   file.text().then(function(t){$("pre",body).textContent=t.slice(0,200000)||"(فایل خالی است)"}).catch(function(){$("pre",body).textContent="خواندن این فایل ممکن نشد."});
+  }else if(kind==="audio"||kind==="video"){
+   var u2=URL.createObjectURL(file);
+   body.innerHTML='<div class="app" style="background:#111;color:#fff"><div class="pad" style="text-align:center;overflow:auto"><h2>'+esc(clean)+'</h2><p class="small" style="opacity:.8">'+esc(file.name)+' · '+fmtSize(file.size)+'</p>'+(kind==="audio"?'<audio controls style="width:min(520px,92%)"></audio>':'<video controls style="width:100%;max-height:62vh;background:#000"></video>')+"</div></div>";
+   $(kind,body).src=u2;
+  }else if(kind==="pdf"){
+   var u3=URL.createObjectURL(file);
+   body.innerHTML='<div class="app"><iframe title="پیش‌نمایش PDF" style="flex:1;border:0;width:100%"></iframe></div>';
+   $("iframe",body).src=u3;
+  }else{
+   body.innerHTML='<div class="app"><div class="pad" style="overflow:auto;text-align:center"><div class="cic" style="width:92px;height:92px;background:'+app.color+';color:#fff;display:grid;place-items:center;margin:18px auto">'+icon("game")+'</div><h2>'+esc(clean)+'</h2><p class="muted">'+esc(file.name)+' · '+fmtSize(file.size)+'</p>'+
+   '<div class="demo-note" style="text-align:right">مرورگر کد واقعی برنامه‌های ویندوزی (EXE/MSI) را اجرا نمی‌کند؛ پس این برنامه فقط به‌صورت <b>نصب و اجرای نمایشی</b> داخل شبیه‌ساز نشان داده می‌شود و اجرای واقعی آن ممکن نیست. فایل شما هم به هیچ سروری ارسال نشده است.</div>'+
+   '<p><button class="btn" data-a="run">اجرای نمایشی</button></p><div class="runbox"></div></div></div>';
+   $('[data-a="run"]',body).addEventListener("click",function(){
+    var box=$(".runbox",body);
+    box.innerHTML='<p class="muted">در حال راه‌اندازی نمایشی…</p><div class="progress"><i></i></div>';
+    var p=0,bar=$(".progress i",box);
+    var t=setInterval(function(){p+=25;bar.style.width=p+"%";
+     if(p>=100){clearInterval(t);box.innerHTML='<div class="card" style="text-align:right"><h3>'+esc(clean)+'</h3><p class="muted" style="line-height:2">پنجره نمایشی برنامه شما داخل ویندوز شبیه‌سازی‌شده باز شد. سخت‌افزار اختصاص‌یافته: '+vmSummary()+'</p><p><button class="btn ghost" data-a="about">درباره برنامه</button></p></div>';
+      $('[data-a="about"]',box).addEventListener("click",function(){toast(clean,file.name+" · "+fmtSize(file.size)+" · اجرای نمایشی")});
+     }},260);
+    win.timers.push(t);
+   });
+  }
+ };
+ buildTiles();
+ return entry;
+}
+RENDER.myapps=function(body,win){
+ body.innerHTML='<div class="app"><div class="pad" style="overflow:auto"><h2>برنامه‌های من</h2>'+
+ '<p class="muted" style="line-height:2">فایل خودتان را انتخاب کنید تا داخل ویندوز شبیه‌سازی‌شده نصب نمایشی شود و کاشی‌اش در صفحه شروع ساخته شود. عکس، متن، صدا، ویدیو و PDF واقعاً پیش‌نمایش داده می‌شوند؛ EXE/MSI فقط نمایشی است چون مرورگر کد ویندوزی اجرا نمی‌کند. هیچ فایلی به سرور ارسال نمی‌شود.</p>'+
+ '<div class="dropzone" style="border:3px dashed #9db8d9;padding:30px;text-align:center;background:#f4f8fd"><p style="font-size:17px;margin:4px 0">فایل را اینجا رها کنید یا انتخاب کنید</p><p><label class="btn" style="display:inline-block">افزودن برنامه / فایل<input type="file" multiple hidden class="filepick"></label></p></div>'+
+ '<div class="installing"></div><h3>نصب‌شده‌ها</h3><div class="cards mylist"></div></div></div>';
+ var list=$(".mylist",body);
+ function drawList(){
+  list.innerHTML=MYAPPS.length?MYAPPS.map(function(e){return '<div class="card"><span class="cic" style="background:'+appById[e.id].color+'">'+icon(appById[e.id].icon)+'</span><h3>'+esc(e.name)+'</h3><p class="muted small">'+fmtSize(e.size)+' · '+(e.kind==="exe"?"نصب نمایشی":e.kind==="image"?"عکس":e.kind==="text"?"متن":e.kind)+'</p><button class="btn" data-open="'+e.id+'">باز کردن</button></div>'}).join(""):'<p class="muted">هنوز برنامه‌ای اضافه نکرده‌اید.</p>';
+  $$("[data-open]",list).forEach(function(b){b.addEventListener("click",function(){openApp(b.dataset.open)})});
+ }
+ function installFiles(files){
+  Array.prototype.forEach.call(files,function(file){
+   var row=document.createElement("div");
+   row.innerHTML='<p style="margin:12px 0 4px">در حال نصب نمایشی «'+esc(file.name)+"» ("+fmtSize(file.size)+')…</p><div class="progress"><i></i></div>';
+   $(".installing",body).appendChild(row);
+   var p=0,bar=$(".progress i",row);
+   var t=setInterval(function(){p+=20;bar.style.width=p+"%";
+    if(p>=100){clearInterval(t);row.remove();var e=registerUserApp(file);drawList();toast("برنامه‌های من","«"+file.name+"» نصب شد و کاشی‌اش در صفحه شروع ساخته شد.")}
+   },200);
+   win.timers.push(t);
+  });
+ }
+ $(".filepick",body).addEventListener("change",function(){installFiles(this.files);this.value=""});
+ var dz=$(".dropzone",body);
+ ["dragover","dragenter"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.background="#dcecfb"})});
+ ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.background="#f4f8fd"})});
+ dz.addEventListener("drop",function(e){if(e.dataTransfer)installFiles(e.dataTransfer.files)});
+ drawList();
+};
+buildTiles();buildDesktopIcons();
+</script>
+</body>
+</html>
